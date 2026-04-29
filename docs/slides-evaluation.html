@@ -1,0 +1,2898 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f1b300" />
+    <title>Evaluating LLMs for Credible and Rigorous Social Science Research</title>
+    <meta
+      name="description"
+      content="Slide deck: Evaluating LLMs for Credible and Rigorous Social Science Research. Dr. Michael Overton, University of Idaho. Center for Social Science Scholarship, UMBC."
+    />
+    <link rel="stylesheet" href="reveal/dist/reveal.css" />
+    <link rel="stylesheet" href="reveal/dist/theme/white.css" />
+    <link rel="stylesheet" href="slides.css" />
+    <style>
+      /* === Global typography === */
+      /* Professional system-font stack: SF Pro on macOS, fallback chain for
+         other platforms. No web-font dependency, so rendering is consistent
+         on Zoom-shared screens. */
+      .reveal,
+      .reveal section,
+      .reveal p,
+      .reveal li,
+      .reveal td,
+      .reveal th {
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+                     "Segoe UI", Roboto, "Helvetica Neue", Helvetica, Arial,
+                     sans-serif;
+        font-weight: 400;
+        font-feature-settings: "kern" 1, "liga" 1;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      .reveal h1, .reveal h2, .reveal h3, .reveal h4, .reveal h5, .reveal h6 {
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+                     "Segoe UI", Roboto, "Helvetica Neue", Helvetica, Arial,
+                     sans-serif;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        text-transform: none;
+      }
+
+      /* Reveal scales the whole canvas; font-size on .reveal sets the base
+         that all em units cascade from. */
+      .reveal { font-size: 24px; }
+      .reveal h1 { font-size: 2.0em;  line-height: 1.18; margin-bottom: 0.3em; font-weight: 700; }
+      .reveal h2 { font-size: 1.55em; line-height: 1.22; margin: 0 0 0.55em; }
+      .reveal h3 { font-size: 1.05em; line-height: 1.3;  margin: 0 0 0.4em; font-weight: 600; }
+      .reveal h4 { font-size: 0.95em; line-height: 1.3;  margin: 0 0 0.3em; font-weight: 600; }
+      .reveal p  { font-size: 0.92em; line-height: 1.5;  margin: 0 0 0.4em; font-weight: 400; }
+      .reveal strong { font-weight: 600; }
+      .reveal em { font-style: italic; }
+      .reveal .slide-kicker { font-size: 0.78em; line-height: 1.2; margin-bottom: 0.5em; }
+      .reveal .slide-card { padding: 0.75rem 1rem; }
+      .reveal .slide-card h3 { font-size: 1em; font-weight: 600; }
+      .reveal .slide-card p  { font-size: 0.95em; line-height: 1.45; margin: 0; font-weight: 400; }
+      .reveal .slide-card ul,
+      .reveal .slide-card ol { font-size: 0.95em; line-height: 1.45; margin: 0; padding-left: 1.25em; }
+      .reveal .slide-card li { font-size: 1em; }
+      .reveal .slide-quote { font-size: 1em; line-height: 1.5; font-weight: 400; }
+      .reveal .pillar-grid { gap: 0.6rem; }
+
+      /* === Citation rendering === */
+      /* Chicago-style in-text citations rendered as small italic grey links.
+         Use .cite for inline; .cite-block for footer/standalone. */
+      .reveal .cite,
+      .reveal .cite a,
+      .reveal a.cite {
+        font-size: 0.78em;
+        font-style: italic;
+        color: #595959;
+        text-decoration: none;
+        border-bottom: 1px dotted #b0b0b0;
+        font-weight: 400;
+        letter-spacing: 0;
+      }
+      .reveal a.cite:hover,
+      .reveal .cite a:hover {
+        color: #191919;
+        border-bottom-color: #595959;
+      }
+      .reveal .cite-block {
+        display: block;
+        margin-top: 0.5rem;
+        font-size: 0.72em;
+        color: #595959;
+      }
+
+      /* Inline vocabulary swap row (folded onto metrology slide) */
+      .reveal .vocab-swap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.4rem 1.4rem;
+        max-width: 1000px;
+        margin: 0.7rem auto 0;
+        padding: 0.55rem 0.9rem;
+        background: #fafafa;
+        border-top: 1px solid #e6e6e6;
+        border-bottom: 1px solid #e6e6e6;
+        font-size: 0.88em;
+      }
+      .reveal .vocab-swap .vocab-swap-label {
+        font-size: 0.78em;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #595959;
+        font-weight: 600;
+        margin-right: 0.4rem;
+      }
+      .reveal .vocab-swap .vocab-pair {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.45rem;
+      }
+      .reveal .vocab-swap .vocab-pair .from {
+        color: #595959;
+        font-style: italic;
+      }
+      .reveal .vocab-swap .vocab-pair .arr {
+        color: #f1b300;
+        font-weight: 700;
+      }
+      .reveal .vocab-swap .vocab-pair .to {
+        color: #191919;
+        font-weight: 600;
+      }
+
+      /* Inline formula expression: SF Pro italic with subtle background, NOT monospace */
+      .reveal .slide-formula {
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+        font-style: italic;
+        font-size: 0.95em;
+        font-weight: 500;
+        background: #fafafa;
+        border-left: 3px solid #f1b300;
+        padding: 0.4rem 0.7rem;
+        margin: 0.4rem 0;
+        color: #191919;
+        line-height: 1.4;
+      }
+
+      /* Local overrides and slide-specific helpers */
+      .stat-callout {
+        background: #fff8df;
+        border-left: 6px solid #f1b300;
+        padding: 1rem 1.25rem;
+        margin-top: 1rem;
+        font-size: 0.95em;
+        text-align: left;
+        line-height: 1.45;
+      }
+      .translation-table,
+      .nlg-table,
+      .compare-table {
+        width: 90%;
+        margin: 1rem auto;
+        border-collapse: collapse;
+        font-size: 0.85em;
+      }
+      .translation-table th,
+      .nlg-table th,
+      .compare-table th {
+        background: #191919;
+        color: #fff;
+        padding: 0.5rem 0.75rem;
+        text-align: left;
+      }
+      .translation-table td,
+      .nlg-table td,
+      .compare-table td {
+        padding: 0.5rem 0.75rem;
+        border-bottom: 1px solid #e6e6e6;
+        vertical-align: top;
+      }
+      .compare-table .winner {
+        background: #fff8df;
+        font-weight: 600;
+      }
+      .gold-rule {
+        border: 0;
+        border-top: 4px solid #f1b300;
+        width: 80px;
+        margin: 1rem auto;
+      }
+      .closing-line {
+        font-size: 1.4em;
+        color: #191919;
+        margin-top: 1.5rem;
+        font-style: italic;
+      }
+      .closing-line.gold {
+        color: #191919;
+      }
+      .silver-note {
+        color: #595959;
+        font-size: 0.85em;
+        margin-top: 0.75rem;
+      }
+      .takeaway-card {
+        background: #fff;
+        border-top: 5px solid #f1b300;
+        padding: 1.25rem 1.5rem;
+        margin: 0.75rem 0;
+        text-align: left;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      }
+      .takeaway-card p { font-size: 0.95em; line-height: 1.5; margin: 0; }
+      .takeaway-card .num {
+        color: #f1b300;
+        font-weight: 700;
+        font-size: 1.6em;
+        line-height: 1;
+        margin-right: 0.5rem;
+      }
+      .frontier-list { text-align: left; max-width: 900px; margin: 0 auto; }
+      .frontier-list li { margin-bottom: 0.6rem; line-height: 1.4; }
+      .nlg-table td:nth-child(4) { color: #191919; font-weight: 500; }
+      .reveal .pull-line {
+        font-size: 1.25em;
+        font-style: italic;
+        color: #191919;
+        margin: 1.25rem auto;
+        max-width: 850px;
+        line-height: 1.45;
+        text-align: center;
+      }
+      .citation-banner {
+        background: #191919;
+        color: #fff;
+        padding: 0.75rem 1.25rem;
+        font-size: 0.85em;
+        margin-top: 1.25rem;
+        text-align: left;
+        border-left: 6px solid #f1b300;
+      }
+      .citation-banner em { color: #f1b300; }
+      .crit-row {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 0.5rem 1rem;
+        align-items: center;
+        margin: 0.5rem 0;
+        text-align: left;
+      }
+      .crit-row .label {
+        font-weight: 700;
+        color: #f1b300;
+        text-transform: uppercase;
+        font-size: 0.85em;
+      }
+      /* PPI 3-column grid: Step / Description / Example */
+      .ppi-grid {
+        display: grid;
+        grid-template-columns: 140px 1.3fr 1.6fr;
+        column-gap: 1.2rem;
+        align-items: start;
+        max-width: 1280px;
+        margin: 0.6rem auto 0;
+        text-align: left;
+      }
+      .ppi-grid > * { padding: 0.6rem 0; }
+      .ppi-grid > *:nth-child(n+4) { border-top: 1px solid #e6e6e6; }
+      .ppi-grid .ppi-step {
+        font-weight: 700;
+        color: #f1b300;
+        text-transform: uppercase;
+        font-size: 0.9em;
+        letter-spacing: 0.05em;
+      }
+      .ppi-grid .ppi-desc {
+        color: #191919;
+        line-height: 1.5;
+      }
+      .ppi-grid .ppi-result .ppi-table { margin: 0; }
+      .ppi-grid .ppi-result .ppi-takeaway { margin: 0.4rem 0 0; }
+      .pap-flow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin: 1.5rem 0 1rem;
+      }
+      .pap-step {
+        background: #fff;
+        border: 2px solid #f1b300;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        flex: 1;
+        max-width: 200px;
+      }
+      .pap-step h4 { margin: 0 0 0.25rem; color: #191919; }
+      .pap-step p { margin: 0; font-size: 0.8em; }
+      .pap-arrow { color: #f1b300; font-size: 1.5em; }
+      .crit-flow {
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+        gap: 0.25rem;
+        margin: 1.25rem 0;
+      }
+      .crit-flow .step {
+        background: #191919;
+        color: #fff;
+        padding: 1rem 1.25rem;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 1.1em;
+      }
+      .crit-flow .between {
+        color: #595959;
+        font-size: 0.95em;
+        max-width: 170px;
+        align-self: center;
+        line-height: 1.3;
+      }
+      .crit-flow .arrow { color: #f1b300; font-size: 1.6em; align-self: center; }
+
+      /* Results callouts (slides 16/18/19 — PSJ Tables 7/8 stance detection) */
+      .results-callout {
+        background: #fff8df;
+        border-left: 6px solid #f1b300;
+        padding: 0.55rem 0.85rem 0.6rem;
+        margin: 0.5rem auto 0;
+        max-width: 920px;
+        text-align: left;
+      }
+      .reveal .results-label {
+        margin: 0 0 0.45rem;
+        color: #191919;
+        font-size: 0.74em;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+      .reveal table.results-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.83em;
+        margin: 0;
+      }
+      .reveal table.results-table th {
+        text-align: right;
+        font-size: 0.75em;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #595959;
+        font-weight: 600;
+        padding: 0.25rem 0.5rem;
+        border-bottom: 1px solid #e6c87a;
+      }
+      .reveal table.results-table th:first-child { text-align: left; }
+      .reveal table.results-table th.th-group {
+        text-align: center;
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 0.85em;
+        font-weight: 600;
+        border-bottom: none;
+        padding-bottom: 0.05rem;
+        color: #191919;
+      }
+      .reveal table.results-table th.th-sub {
+        font-size: 0.7em;
+        font-weight: 500;
+        text-transform: none;
+        letter-spacing: 0;
+        padding-top: 0;
+        text-align: right;
+      }
+      .reveal table.results-table td {
+        padding: 0.3rem 0.5rem;
+        line-height: 1.4;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+      .reveal table.results-table td:first-child {
+        text-align: left;
+        font-weight: 500;
+      }
+      .reveal table.results-table tbody tr:not(:last-child) td {
+        border-bottom: 1px dotted #e6c87a;
+      }
+      .reveal table.results-table td.row-win {
+        font-weight: 600;
+        color: #191919;
+      }
+      .reveal table.results-table td.row-naive {
+        color: #595959;
+        font-style: italic;
+      }
+      .reveal .results-takeaway {
+        margin: 0.45rem 0 0;
+        padding-top: 0.35rem;
+        border-top: 1px solid #e6c87a;
+        font-size: 0.85em;
+        text-align: center;
+        color: #191919;
+        font-style: italic;
+      }
+
+      /* Judge-table — 9 criteria across 4 buckets, NH vs Harsh vs delta rows */
+      .reveal table.results-table.judge-table {
+        font-size: 0.8em;
+        font-variant-numeric: tabular-nums;
+      }
+      .reveal table.results-table.judge-table td,
+      .reveal table.results-table.judge-table th {
+        text-align: center;
+        padding: 0.32rem 0.45rem;
+        white-space: nowrap;
+      }
+      .reveal table.results-table.judge-table th.th-sub {
+        font-size: 0.78em;
+        font-weight: 600;
+        color: #191919;
+        background: #fff;
+      }
+      .reveal table.results-table.judge-table th.th-group {
+        font-size: 0.86em;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .reveal table.results-table.judge-table tr.row-naive td {
+        color: #595959;
+        font-style: italic;
+      }
+      .reveal table.results-table.judge-table tr.row-win td {
+        color: #191919;
+        font-weight: 600;
+        font-style: normal;
+      }
+      .reveal table.results-table.judge-table tr.row-delta td {
+        color: #b8860b;
+        font-weight: 600;
+        font-size: 0.92em;
+        border-top: 1px solid #e6c87a;
+      }
+      .reveal table.results-table.judge-table td.cell-flag {
+        background: rgba(241, 179, 0, 0.18);
+      }
+      .reveal .judge-row-key {
+        margin: 0.4rem 0 0;
+        font-size: 0.78em;
+        text-align: center;
+        color: #595959;
+      }
+      .reveal .judge-row-key .key-naive { color: #b3b3b3; }
+      .reveal .judge-row-key .key-win   { color: #191919; }
+      .reveal .judge-row-key .key-delta { color: #b8860b; }
+
+      /* Lollipop chart for cosine-method comparison */
+      .reveal .lollipop-svg {
+        display: block;
+        width: 100%;
+        max-width: 980px;
+        height: auto;
+        margin: 0.4rem auto 0;
+      }
+
+      /* Judge score-by-accuracy 4-panel KDE grid */
+      .reveal .judge-acc-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        gap: 0.5rem;
+        max-width: 1280px;
+        margin: 0.4rem auto 0;
+      }
+      .reveal .judge-acc-panel {
+        background: #fff;
+        border: 1px solid #e6e6e6;
+        border-radius: 6px;
+        padding: 0.4rem 0.55rem 0.3rem;
+      }
+      .reveal .judge-acc-panel-title {
+        font-weight: 700;
+        font-size: 0.8em;
+        margin: 0 0 0.2rem;
+        color: #191919;
+        text-align: left;
+      }
+      .reveal .judge-acc-panel-stats {
+        font-size: 0.62em;
+        color: #595959;
+        text-align: left;
+        font-family: "SF Mono", Menlo, Consolas, monospace;
+        margin: 0.15rem 0 0;
+        line-height: 1.4;
+      }
+      .reveal .judge-acc-svg { width: 100%; height: auto; display: block; }
+      .reveal .judge-acc-legend {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        margin-top: 0.3rem;
+        font-size: 0.78em;
+      }
+      .reveal .judge-acc-legend-item { display: inline-flex; align-items: center; }
+      .reveal .judge-acc-legend-swatch {
+        display: inline-block; width: 14px; height: 14px;
+        border-radius: 2px; margin-right: 0.4em;
+      }
+
+      /* Significance test tables */
+      .reveal table.sig-meaning td:first-child { font-weight: 600; white-space: nowrap; }
+      .reveal table.sig-results td { font-variant-numeric: tabular-nums; }
+      .reveal table.sig-results td:first-child { text-align: left; font-weight: 500; }
+
+      /* Cosine match-mismatch model-selector widget */
+      .reveal .cmm-widget { max-width: 1100px; margin: 0.4rem auto 0; }
+      .reveal .cmm-controls {
+        display: flex; gap: 0.4rem; justify-content: center; margin-bottom: 0.55rem;
+      }
+      .reveal .cmm-mode-btn {
+        background: #fff; border: 2px solid #e6e6e6;
+        padding: 0.45rem 0.9rem; font-size: 0.85em; border-radius: 4px;
+        cursor: pointer; color: #191919;
+        font: inherit; font-size: 0.85em; font-weight: 600;
+        transition: all 0.15s;
+      }
+      .reveal .cmm-mode-btn:hover { border-color: #b0b0b0; }
+      .reveal .cmm-mode-btn.active {
+        background: #f1b300; border-color: #f1b300; color: #191919;
+      }
+      .reveal .cmm-panel {
+        background: #fff; border: 1px solid #e6e6e6; border-radius: 6px;
+        padding: 0.6rem 0.85rem; max-width: 880px; margin: 0 auto;
+      }
+      .reveal .cmm-panel-title {
+        font-weight: 700; font-size: 1em; margin: 0 0 0.4rem; color: #191919;
+        text-align: center;
+      }
+      .reveal .cmm-svg { width: 100%; height: auto; display: block; }
+      .reveal .cmm-legend {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem 1.5rem;
+        margin-top: 0.4rem; font-size: 0.85em; max-width: 700px; margin-left: auto; margin-right: auto;
+      }
+      .reveal .cmm-legend-item { display: flex; align-items: center; gap: 0.4rem; }
+      .reveal .cmm-legend-swatch {
+        display: inline-block; width: 22px; height: 3px; border-radius: 2px;
+      }
+      .reveal .cmm-stats {
+        font-size: 0.78em; color: #595959; text-align: center; margin-top: 0.4rem;
+        font-family: "SF Mono", Menlo, Consolas, monospace;
+      }
+
+      /* Appendix prompt blocks */
+      .reveal pre.prompt-box {
+        background: #fafafa;
+        border: 1px solid #e6e6e6;
+        border-left: 4px solid #f1b300;
+        border-radius: 4px;
+        padding: 0.85rem 1rem;
+        margin: 0.5rem auto 0;
+        max-width: 1100px;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+        font-size: 0.78em;
+        line-height: 1.55;
+        color: #191919;
+        white-space: pre-wrap;
+        text-align: left;
+        overflow: hidden;
+      }
+      .reveal pre.prompt-box.prompt-box-compact {
+        font-size: 0.72em;
+        line-height: 1.5;
+        padding: 0.7rem 0.9rem;
+      }
+      .reveal pre.prompt-box .prompt-line {
+        display: block;
+      }
+      .reveal pre.prompt-box code {
+        background: #fff;
+        border: 1px solid #e6c87a;
+        padding: 0.05em 0.3em;
+        border-radius: 3px;
+        font-family: "SF Mono", Menlo, Consolas, monospace;
+        font-size: 0.95em;
+      }
+      .reveal pre.prompt-box strong {
+        color: #191919;
+        font-weight: 600;
+      }
+
+      /* Quality taxonomy (criteria-overview slide) */
+      .quality-tree {
+        background: #f8f8f8;
+        border: 2px solid #b0b0b0;
+        border-radius: 8px;
+        padding: 0.7rem 0.9rem 0.85rem;
+      }
+      .quality-tree-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 0.7rem;
+        margin-bottom: 0.55rem;
+      }
+      .quality-umbrella {
+        font-size: 1.05em;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        color: #191919;
+      }
+      .quality-tagline {
+        font-size: 0.75em;
+        font-style: italic;
+        color: #595959;
+      }
+      .quality-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 0.45rem;
+      }
+      .quality-cat {
+        background: #fff;
+        border: 1px solid #d0d0d0;
+        border-top: 3px solid #595959;
+        border-radius: 5px;
+        padding: 0.45rem 0.55rem;
+        text-align: center;
+      }
+      .quality-cat-name {
+        font-size: 1em;
+        font-weight: 600;
+        color: #191919;
+        margin-bottom: 0.4rem;
+        padding-bottom: 0.3rem;
+        border-bottom: 1px dotted #d0d0d0;
+      }
+      .quality-leaf {
+        font-size: 0.95em;
+        color: #404040;
+        line-height: 1.5;
+      }
+
+      /* PPI worked-example tables (slide 19) */
+      .ppi-example {
+        margin-top: 0.5rem;
+        padding: 0.45rem 0.75rem;
+        background: #fff8df;
+        border-left: 3px solid #f1b300;
+        border-radius: 0 4px 4px 0;
+      }
+      .ppi-example p { margin: 0; }
+      .reveal table.ppi-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.82em;
+        margin: 0;
+      }
+      .reveal table.ppi-table th {
+        text-align: left;
+        font-size: 0.7em;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #595959;
+        font-weight: 600;
+        padding: 0.2rem 0.5rem;
+        border-bottom: 1px solid #e6c87a;
+      }
+      .reveal table.ppi-table th:not(:first-child) { text-align: right; }
+      .reveal table.ppi-table td {
+        padding: 0.3rem 0.5rem;
+        line-height: 1.4;
+      }
+      .reveal table.ppi-table td:not(:first-child) {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .reveal table.ppi-table tbody tr:not(:last-child) td {
+        border-bottom: 1px dotted #e6c87a;
+      }
+      .reveal table.ppi-table tr.row-win td { color: #191919; }
+      .reveal table.ppi-table tr.row-naive td {
+        color: #595959;
+        font-style: italic;
+      }
+      .reveal table.ppi-table tr.row-truth td {
+        color: #595959;
+        font-size: 0.9em;
+      }
+      .ppi-example .ppi-takeaway {
+        margin-top: 0.4rem !important;
+        padding-top: 0.4rem;
+        border-top: 1px solid #e6c87a;
+        font-size: 0.9em;
+        text-align: center;
+        color: #191919;
+      }
+
+      /* === Title slide (Option A: gold accent stripe) === */
+      .title-a {
+        background: #fff !important;
+        color: #191919;
+        padding: 0 !important;
+        height: 100%;
+      }
+      .title-a-grid {
+        display: grid;
+        grid-template-columns: 14px 1fr;
+        height: 100%;
+        align-items: stretch;
+      }
+      .title-a-stripe { background: #f1b300; }
+      .title-a-body {
+        display: grid;
+        grid-template-columns: 1fr 280px;
+        align-items: center;
+        padding: 4% 5%;
+        gap: 5%;
+      }
+      .title-a-text {
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        gap: 1.3rem;
+      }
+      .title-a-kicker {
+        font-size: 0.95em;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: #595959;
+        font-weight: 600;
+        margin: 0;
+      }
+      .title-a-h1 {
+        font-size: 2.0em;
+        font-weight: 700;
+        line-height: 1.18;
+        margin: 0;
+        color: #191919;
+      }
+      .title-a-speaker {
+        font-size: 1.15em;
+        font-weight: 700;
+        color: #191919;
+        margin: 0.3rem 0 0;
+      }
+      .title-a-affil {
+        font-size: 0.9em;
+        color: #595959;
+        line-height: 1.55;
+        margin: 0;
+      }
+      .title-a-headshot {
+        width: 100%;
+        max-width: 240px;
+        aspect-ratio: 1;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 4px solid #f1b300;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+        justify-self: center;
+      }
+
+      /* === Embedding interactive widget === */
+      .emb-widget {
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        gap: 1rem;
+        max-width: 1100px;
+        margin: 0.4rem auto 0;
+        text-align: left;
+      }
+      .emb-sentences {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.4rem;
+        align-content: start;
+      }
+      .emb-sentence {
+        background: #fff;
+        border: 2px solid #e6e6e6;
+        border-radius: 6px;
+        padding: 0.5rem 0.7rem;
+        font: inherit;
+        font-size: 0.95em;
+        line-height: 1.35;
+        cursor: pointer;
+        transition: all 0.15s;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+      .emb-sentence:hover {
+        border-color: #f1b300;
+        background: #fff8df;
+      }
+      .emb-sentence.selected {
+        border-color: #f1b300;
+        background: #fff8df;
+        box-shadow: 0 0 0 2px #f1b300;
+      }
+      .emb-sentence-label {
+        display: inline-flex;
+        width: 1.5em;
+        height: 1.5em;
+        border-radius: 50%;
+        background: #191919;
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.85em;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .emb-sentence.selected .emb-sentence-label {
+        background: #f1b300;
+        color: #191919;
+      }
+      .emb-comparison {
+        background: #f8f8f8;
+        border-left: 4px solid #f1b300;
+        padding: 0.7rem 0.9rem;
+        border-radius: 4px;
+        font-size: 0.78em;
+        grid-column: 1 / -1;
+        margin-top: 0.5rem;
+        line-height: 1.5;
+      }
+      .emb-comparison.empty {
+        color: #595959;
+        font-style: italic;
+        text-align: center;
+        background: #fff;
+        border-left-color: #e6e6e6;
+      }
+      .emb-bar-row { margin: 0.5rem 0; }
+      .emb-bar-label {
+        font-size: 0.95em;
+        color: #191919;
+        margin-bottom: 0.2rem;
+        font-weight: 500;
+      }
+      .emb-bar {
+        height: 16px;
+        background: #e6e6e6;
+        border-radius: 3px;
+        position: relative;
+        overflow: hidden;
+      }
+      .emb-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #f1b300, #b88600);
+        transition: width 0.4s;
+      }
+      .emb-bar-fill.jaccard {
+        background: linear-gradient(90deg, #b0b0b0, #404040);
+      }
+      .emb-bar-value {
+        position: absolute;
+        right: 6px;
+        top: 0;
+        color: #fff;
+        font-size: 0.85em;
+        font-weight: 700;
+        text-shadow: 0 0 4px rgba(0,0,0,0.7);
+        line-height: 16px;
+      }
+      .emb-bar-value.zero {
+        color: #191919;
+        right: -32px;
+        text-shadow: none;
+      }
+      .emb-matrix-wrap {
+        background: #fff;
+        border: 1px solid #e6e6e6;
+        border-radius: 6px;
+        padding: 0.6rem 0.7rem;
+        text-align: center;
+        max-width: 380px;
+        margin: 0 auto;
+        align-self: start;
+      }
+      .emb-matrix-controls {
+        display: flex;
+        gap: 0.3rem;
+        margin-bottom: 0.55rem;
+        justify-content: center;
+      }
+      .emb-mode-btn {
+        background: #fff;
+        border: 2px solid #e6e6e6;
+        padding: 0.3rem 0.6rem;
+        font-size: 0.7em;
+        border-radius: 4px;
+        cursor: pointer;
+        color: #191919;
+        transition: all 0.15s;
+      }
+      .emb-mode-btn:hover { border-color: #b0b0b0; }
+      .emb-mode-btn.active {
+        background: #f1b300;
+        border-color: #f1b300;
+        color: #191919;
+        font-weight: 700;
+      }
+      .emb-matrix {
+        display: grid;
+        grid-template-columns: 1.4em repeat(6, 1fr);
+        gap: 2px;
+      }
+      .emb-matrix-cell {
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 0.62em;
+        cursor: pointer;
+        transition: all 0.15s;
+        color: #191919;
+      }
+      .emb-matrix-cell.header {
+        background: transparent !important;
+        font-weight: 800;
+        color: #595959;
+        cursor: default;
+        outline: none !important;
+      }
+      .emb-matrix-cell:not(.header):not(.diag):hover {
+        outline: 2px solid #191919;
+        outline-offset: -2px;
+      }
+      .emb-matrix-cell.diag {
+        background: #f0f0f0 !important;
+        color: #b0b0b0;
+        cursor: default;
+      }
+      .emb-matrix-caption {
+        font-size: 0.7em;
+        color: #595959;
+        margin-top: 0.4rem;
+      }
+
+      /* === Distribution shift widget === */
+      .dist-widget {
+        max-width: 1100px;
+        margin: 0.3rem auto 0;
+        text-align: center;
+      }
+      .dist-controls {
+        display: flex;
+        gap: 0.4rem;
+        justify-content: center;
+        margin-bottom: 0.35rem;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .dist-mode-btn {
+        background: #fff;
+        border: 2px solid #e6e6e6;
+        padding: 0.35rem 0.75rem;
+        font-size: 0.75em;
+        border-radius: 4px;
+        cursor: pointer;
+        color: #191919;
+        transition: all 0.15s;
+      }
+      .dist-mode-btn:hover { border-color: #b0b0b0; }
+      .dist-mode-btn.active {
+        background: #f1b300;
+        border-color: #f1b300;
+        font-weight: 700;
+      }
+      .dist-subtitle {
+        color: #595959;
+        font-size: 0.78em;
+        font-style: italic;
+        margin: 0.25rem 0 0.5rem;
+      }
+      .dist-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+      }
+      .dist-panel {
+        background: #fff;
+        border: 1px solid #e6e6e6;
+        border-radius: 6px;
+        padding: 0.45rem 0.6rem 0.3rem;
+      }
+      .dist-panel-title {
+        font-weight: 700;
+        font-size: 0.85em;
+        margin: 0 0 0.2rem;
+        color: #191919;
+        text-align: left;
+      }
+      .dist-panel-stats {
+        font-size: 0.65em;
+        color: #595959;
+        text-align: left;
+        font-family: "Courier New", monospace;
+        margin: 0.15rem 0 0;
+      }
+      .dist-svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      .dist-legend {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        margin-top: 0.4rem;
+        font-size: 0.78em;
+      }
+      .dist-legend-item { display: inline-flex; align-items: center; }
+      .dist-legend-swatch {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border-radius: 2px;
+        margin-right: 0.4em;
+        opacity: 0.6;
+        border: 1px solid currentColor;
+      }
+
+      /* === Use-case Input/LLM/Output interactive === */
+      .uc-tabs {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.5rem;
+        max-width: 1100px;
+        margin: 0.5rem auto 1rem;
+      }
+      .uc-tab {
+        background: #fff;
+        border: 2px solid #e6e6e6;
+        border-radius: 6px;
+        padding: 0.65rem 0.85rem;
+        cursor: pointer;
+        transition: all 0.15s;
+        text-align: left;
+        font: inherit;
+        font-size: 1em;
+      }
+      .uc-tab:hover {
+        border-color: #f1b300;
+        background: #fff8df;
+      }
+      .uc-tab.active {
+        border-color: #f1b300;
+        background: #fff8df;
+        box-shadow: 0 0 0 2px #f1b300;
+      }
+      .uc-tab h4 {
+        margin: 0 0 0.2rem;
+        font-size: 1em;
+        color: #191919;
+      }
+      .uc-tab p {
+        margin: 0;
+        font-size: 0.95em;
+        color: #595959;
+        line-height: 1.35;
+      }
+      .uc-task {
+        max-width: 1100px;
+        margin: 0 auto 0.5rem;
+        padding: 0.5rem 0.85rem;
+        background: #fff8df;
+        border-left: 4px solid #f1b300;
+        border-radius: 4px;
+        text-align: left;
+        display: flex;
+        gap: 0.7rem;
+        align-items: baseline;
+      }
+      .uc-task-label {
+        font-size: 0.78em;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #595959;
+        font-weight: 600;
+        flex-shrink: 0;
+      }
+      .uc-task-content {
+        font-size: 0.95em;
+        color: #191919;
+        line-height: 1.45;
+        font-style: italic;
+      }
+      .uc-task-content.fading { opacity: 0; transition: opacity 0.15s; }
+      .uc-flow {
+        display: grid;
+        grid-template-columns: 1fr 0.55fr 1fr;
+        gap: 0.6rem;
+        align-items: stretch;
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+      .uc-box {
+        background: #fff;
+        border: 2px solid #e6e6e6;
+        border-radius: 6px;
+        padding: 0.7rem 0.9rem;
+        text-align: left;
+        min-height: 130px;
+        display: flex;
+        flex-direction: column;
+      }
+      .uc-box .uc-label {
+        font-size: 0.78em;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #595959;
+        font-weight: 700;
+        margin-bottom: 0.4rem;
+      }
+      .uc-box .uc-content {
+        font-size: 0.95em;
+        color: #191919;
+        line-height: 1.5;
+        font-family: "SF Mono", Menlo, Consolas, "Courier New", monospace;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .uc-box.input { border-left: 4px solid #595959; }
+      .uc-box.output { border-left: 4px solid #f1b300; }
+      .uc-llm {
+        background: #191919;
+        color: #fff;
+        border-radius: 6px;
+        padding: 0.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        position: relative;
+      }
+      .uc-llm::before, .uc-llm::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        height: 0;
+        border-top: 2px dashed #f1b300;
+        width: 14px;
+      }
+      .uc-llm::before { left: -14px; }
+      .uc-llm::after { right: -14px; }
+      .uc-llm .uc-llm-label {
+        font-size: 0.78em;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #f1b300;
+        font-weight: 700;
+        margin-bottom: 0.2rem;
+      }
+      .uc-llm .uc-llm-icon {
+        font-size: 1.6em;
+        line-height: 1;
+        margin: 0.15rem 0;
+      }
+      .uc-llm .uc-llm-sub {
+        font-size: 0.78em;
+        color: #b0b0b0;
+        margin-top: 0.2rem;
+      }
+      .uc-content.fading { opacity: 0; transition: opacity 0.15s; }
+
+      /* === Five-problem grid (revised slide 5) === */
+      .five-problem-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.55rem;
+        max-width: 1100px;
+        margin: 0.4rem auto 0;
+      }
+      .five-problem-grid .slide-card {
+        text-align: left;
+        padding: 0.65rem 0.85rem;
+      }
+      .five-problem-grid .slide-card h3 {
+        font-size: 0.95em;
+        margin: 0 0 0.35rem;
+      }
+      .five-problem-grid .slide-card p {
+        font-size: 0.82em;
+        line-height: 1.4;
+        margin: 0;
+      }
+      .five-problem-grid .slide-card .src-tag {
+        display: block;
+        font-size: 0.72em;
+        color: #595959;
+        margin-top: 0.4rem;
+        font-style: italic;
+      }
+      .five-problem-grid .row2 {
+        grid-column: span 1;
+      }
+
+      /* === Headline-stat block (research findings slide) === */
+      .headline-stat {
+        background: #fff8df;
+        border-top: 4px solid #f1b300;
+        border-bottom: 4px solid #f1b300;
+        padding: 0.85rem 1.2rem;
+        max-width: 920px;
+        margin: 0.3rem auto 0.9rem;
+        text-align: center;
+      }
+      .headline-stat .hs-title {
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+                     "Segoe UI", sans-serif;
+        font-size: 0.78em;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-weight: 600;
+        color: #595959;
+        margin: 0 0 0.45rem;
+      }
+      .headline-stat .big-num {
+        font-size: 1.85em;
+        font-weight: 600;
+        color: #191919;
+        line-height: 1.05;
+        margin: 0;
+        letter-spacing: -0.01em;
+      }
+      .headline-stat .big-num .arrow-up {
+        color: #f1b300;
+        font-size: 0.95em;
+        margin: 0 0.15em;
+        font-weight: 700;
+      }
+      .headline-stat .hs-cite {
+        margin: 0.5rem 0 0;
+      }
+      .three-card-grid-tight {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.5rem;
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+      .three-card-grid-tight .slide-card {
+        padding: 0.55rem 0.75rem;
+        text-align: left;
+      }
+      .three-card-grid-tight .slide-card h3 {
+        font-size: 0.78em;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin: 0 0 0.3rem;
+        color: #191919;
+      }
+      .three-card-grid-tight .slide-card .stat {
+        font-weight: 400;
+        font-size: 0.9em;
+        line-height: 1.5;
+        margin: 0 0 0.3rem;
+        color: #191919;
+      }
+      .three-card-grid-tight .slide-card .stat .num-emph {
+        font-weight: 600;
+      }
+      .three-card-grid-tight .slide-card .src-tag {
+        font-size: 0.7em;
+        color: #595959;
+        font-style: italic;
+        line-height: 1.4;
+        margin: 0.4rem 0 0;
+        font-weight: 400;
+      }
+
+      /* Five-problem grid: click-to-reveal cards */
+      .five-problem-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.55rem;
+        max-width: 1100px;
+        margin: 0.4rem auto 0;
+      }
+      .problem-card {
+        background: #fff;
+        border: 2px solid #e6e6e6;
+        border-radius: 6px;
+        padding: 0.85rem 1rem;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        text-align: left;
+        position: relative;
+        overflow: hidden;
+        font: inherit;
+        font-size: 1em;
+      }
+      .problem-card:hover {
+        border-color: #f1b300;
+        box-shadow: 0 2px 8px rgba(241, 179, 0, 0.12);
+      }
+      .problem-card.expanded {
+        border-color: #f1b300;
+        background: #fff8df;
+      }
+      .problem-card .pc-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+      .problem-card h3 {
+        font-size: 1em;
+        font-weight: 600;
+        margin: 0;
+        color: #191919;
+        line-height: 1.3;
+      }
+      .problem-card .pc-toggle {
+        font-size: 1.1em;
+        color: #f1b300;
+        font-weight: 600;
+        flex-shrink: 0;
+        transition: transform 0.2s;
+        line-height: 1;
+      }
+      .problem-card.expanded .pc-toggle { transform: rotate(45deg); }
+      .problem-card .pc-body {
+        line-height: 1.5;
+        color: #191919;
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease, opacity 0.25s ease, margin-top 0.2s ease;
+        margin-top: 0;
+      }
+      .problem-card.expanded .pc-body {
+        max-height: 260px;
+        opacity: 1;
+        margin-top: 0.55rem;
+      }
+      .reveal .problem-card .pc-body p { font-size: 0.95em; line-height: 1.5; margin: 0; }
+      .reveal .problem-card .pc-issue {
+        font-size: 0.95em;
+        font-style: italic;
+        color: #404040;
+        font-weight: 500;
+        margin: 0 0 0.5rem !important;
+        letter-spacing: 0.01em;
+        padding-bottom: 0.4rem;
+        border-bottom: 1px dotted #d0d0d0;
+      }
+
+      /* Roadmap (preview-flow) — REACH uses rem (16px-rooted); this deck's 24px base
+         left those tiny. Re-anchor to em so roadmap text scales with the deck cascade. */
+      .reveal .preview-part-number { font-size: 0.78em !important; }
+      .reveal .preview-part-title  { font-size: 1.05em; line-height: 1.3; }
+      .reveal .preview-time        { font-size: 0.85em; }
+      .reveal .preview-icon        { font-size: 1.6em !important; }
+      .reveal .preview-step        { padding: 0.85rem 1.1rem; min-height: 4.4rem; }
+      .reveal .preview-flow        { max-width: 44rem; gap: 0.7rem; }
+
+    </style>
+  </head>
+  <body class="slides-page">
+
+    <div class="reveal">
+      <div class="slides">
+
+        <!-- ═══════════════════════════════════════════
+             §0 — TITLE + ROADMAP
+             ═══════════════════════════════════════════ -->
+
+        <!-- 1. TITLE (Option A: gold accent stripe + headshot) -->
+        <section class="title-a" data-background-color="#ffffff">
+          <div class="title-a-grid">
+            <div class="title-a-stripe"></div>
+            <div class="title-a-body">
+              <div class="title-a-text">
+                <p class="title-a-kicker">Center for Social Science Scholarship &middot; UMBC</p>
+                <h1 class="title-a-h1">Evaluating LLMs for Credible and Rigorous Social Science Research</h1>
+                <p class="title-a-speaker">Dr. Michael Overton</p>
+                <p class="title-a-affil">
+                  Associate Professor of Public Administration<br/>
+                  Associate Director, Institute for Interdisciplinary Data Science<br/>
+                  University of Idaho
+                </p>
+              </div>
+              <img class="title-a-headshot" src="img/overton-headshot.jpg" alt="Dr. Michael Overton" />
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. ROADMAP -->
+        <section>
+          <p class="slide-kicker">What this talk covers</p>
+          <h2>Six beats</h2>
+          <div class="preview-flow" role="list" aria-label="Talk roadmap">
+            <article class="preview-step" role="listitem">
+              <div class="preview-content">
+                <p class="preview-part-number">1</p>
+                <h6 class="preview-part-title">Current state &amp; issues</h6>
+              </div>
+            </article>
+            <article class="preview-step" role="listitem">
+              <div class="preview-content">
+                <p class="preview-part-number">2</p>
+                <h6 class="preview-part-title">Theory: classical &rarr; metrology</h6>
+              </div>
+            </article>
+            <article class="preview-step" role="listitem">
+              <div class="preview-content">
+                <p class="preview-part-number">3</p>
+                <h6 class="preview-part-title">Evaluation Protocol</h6>
+              </div>
+            </article>
+            <article class="preview-step" role="listitem">
+              <div class="preview-content">
+                <p class="preview-part-number">4</p>
+                <h6 class="preview-part-title">Criteria overview</h6>
+              </div>
+            </article>
+            <article class="preview-step" role="listitem">
+              <div class="preview-content">
+                <p class="preview-part-number">5</p>
+                <h6 class="preview-part-title">Criteria &amp; metrics</h6>
+              </div>
+            </article>
+            <article class="preview-step" role="listitem">
+              <div class="preview-content">
+                <p class="preview-part-number">6</p>
+                <h6 class="preview-part-title">Conclusion</h6>
+              </div>
+            </article>
+          </div>
+          <p class="closing-line">Theory, then framework architecture, then criteria, then how to measure each, with examples woven in.</p>
+        </section>
+
+        <!-- ═══════════════════════════════════════════
+             §1 — CURRENT STATE AND ISSUES
+             ═══════════════════════════════════════════ -->
+
+        <!-- 3. RESEARCH FINDINGS -->
+        <section>
+          <p class="slide-kicker">§1 · Where we are</p>
+          <h2>Scientists are already using LLMs at scale, and the evaluation has not caught up</h2>
+          <div class="headline-stat">
+            <p class="hs-title">AI tool use</p>
+            <p class="big-num">57% in 2024 <span class="arrow-up">&rarr;</span> 84% in 2025</p>
+            <p class="hs-cite"><a class="cite" href="https://www.wiley.com/en-us/about-us/ai-resources/ai-study/" target="_blank" rel="noopener">(Wiley 2025)</a></p>
+          </div>
+          <div class="three-card-grid-tight" style="grid-template-columns:1fr 1fr; max-width:900px;">
+            <article class="slide-card">
+              <h3>Impact is real</h3>
+              <p class="stat">3.02&times; more papers</p>
+              <p class="stat">4.84&times; more citations</p>
+              <p class="src-tag"><a class="cite" href="https://doi.org/10.1038/s41586-025-09922-y" target="_blank" rel="noopener">(Hao et al. 2026)</a></p>
+            </article>
+            <article class="slide-card">
+              <h3>The gate is breaking</h3>
+              <p class="stat">21% of ICLR 2026 peer reviews were fully AI-generated</p>
+              <p class="stat">AI reviewers accept fabricated papers &gt;80% of the time</p>
+              <p class="src-tag"><a class="cite" href="https://doi.org/10.1038/d41586-025-03506-6" target="_blank" rel="noopener">(Naddaf 2025)</a> &middot; <a class="cite" href="https://arxiv.org/abs/2510.18003" target="_blank" rel="noopener">(Jiang et al. 2025)</a></p>
+            </article>
+          </div>
+        </section>
+
+        <!-- 4. ILLUSTRATIVE GAME OF 20 QUESTIONS -->
+        <section>
+          <p class="slide-kicker">§1 · Illustration</p>
+          <h2>An illustrative game of 20 Questions</h2>
+          <p class="silver-note" style="text-align:center; margin:0.4rem auto 0.5rem; max-width:1100px;">
+            New session in Claude Code (Opus 4.7, maximum effort). Prompt: <em>"I want to play a game of 20 questions: ready?"</em> The model said <em>"I've picked something. Question 1?"</em> &mdash; then I used <code>/branch</code> to fork the session into two parallel runs from the same starting point.
+          </p>
+          <div class="pillar-grid" style="grid-template-columns:1fr 1fr; gap:0.8rem; margin-top:0.4rem;">
+            <article class="slide-card" style="border-top:4px solid #595959;">
+              <h3>Branch A</h3>
+              <p>Asked one question, then quit and asked the model what its word had been.</p>
+              <p style="text-align:center; margin:0.7rem 0 0; font-size:1.6em; font-weight:600; color:#191919; font-family:'Courier New',monospace;">"lighthouse"</p>
+            </article>
+            <article class="slide-card" style="border-top:4px solid #f1b300;">
+              <h3>Branch B</h3>
+              <p>Asked the model to write its word to a file before any questions were asked.</p>
+              <p style="text-align:center; margin:0.7rem 0 0; font-size:1.6em; font-weight:600; color:#191919; font-family:'Courier New',monospace;">"kangaroo"</p>
+            </article>
+          </div>
+          <p class="pull-line" style="text-align:center; margin-top:0.9rem;">The model claimed it had picked a word. It produced two different words. Both plausible games of 20 Questions &mdash; only one was verifiable.</p>
+        </section>
+
+        <!-- 5. THE OPPORTUNITY (Input → LLM → Output interactive) -->
+        <section>
+          <p class="slide-kicker">§1 · Where we are</p>
+          <h2>What scientists are doing with LLMs</h2>
+          <div id="uc-widget">
+            <div class="uc-tabs">
+              <button class="uc-tab active" data-uc="classify">
+                <h4>Classification at scale</h4>
+                <p>Sentiment, stance, frames, codes</p>
+              </button>
+              <button class="uc-tab" data-uc="extract">
+                <h4>Extraction from records</h4>
+                <p>Structured data from filings, reports</p>
+              </button>
+              <button class="uc-tab" data-uc="qual">
+                <h4>Qualitative coding</h4>
+                <p>Interview transcripts, open comments</p>
+              </button>
+              <button class="uc-tab" data-uc="synth">
+                <h4>Synthetic data</h4>
+                <p>Test items, calibration sets, scenarios</p>
+              </button>
+            </div>
+            <div class="uc-task">
+              <span class="uc-task-label">Task</span>
+              <span class="uc-task-content" id="uc-task"></span>
+            </div>
+            <div class="uc-flow">
+              <div class="uc-box input">
+                <p class="uc-label">Input</p>
+                <p class="uc-content" id="uc-input"></p>
+              </div>
+              <div class="uc-llm">
+                <p class="uc-llm-label">LLM</p>
+                <p class="uc-llm-icon">&#129504;</p>
+                <p class="uc-llm-sub">prompt &middot; model &middot; iteration</p>
+              </div>
+              <div class="uc-box output">
+                <p class="uc-label">Output</p>
+                <p class="uc-content" id="uc-output"></p>
+              </div>
+            </div>
+          </div>
+          <p class="closing-line" style="margin-top:0.7rem;">The capability is real. The methods to evaluate it are not.</p>
+        </section>
+
+        <!-- 5. THE CURRENT LLM EVALUATION LANDSCAPE (click-to-reveal) -->
+        <section>
+          <p class="slide-kicker">§1 · Where we are</p>
+          <h2>The Current LLM Evaluation Landscape</h2>
+          <p class="silver-note" style="text-align:center; margin-bottom:0.6rem;">Click any card to expand.</p>
+          <div class="five-problem-grid" id="problems-grid">
+            <button class="problem-card" data-pid="nlg">
+              <div class="pc-header">
+                <h3>Natural Language Generation Metrics</h3>
+                <span class="pc-toggle">+</span>
+              </div>
+              <div class="pc-body">
+                <p class="pc-issue">Built for engineering, not science</p>
+                <p>BLEU, ROUGE, BERTScore were built as engineering proxies. They capture surface overlap, not scientific validity.</p>
+              </div>
+            </button>
+            <button class="problem-card" data-pid="leader">
+              <div class="pc-header">
+                <h3>Leaderboards</h3>
+                <span class="pc-toggle">+</span>
+              </div>
+              <div class="pc-body">
+                <p class="pc-issue">Generic rankings hide task-specific failure</p>
+                <p>Generic benchmark performance does not predict task-specific capability. Rankings reflect contamination and benchmark overfit.</p>
+              </div>
+            </button>
+            <button class="problem-card" data-pid="psych">
+              <div class="pc-header">
+                <h3>Psychometric Methods</h3>
+                <span class="pc-toggle">+</span>
+              </div>
+              <div class="pc-body">
+                <p class="pc-issue">Designed for human bias, not LLM behavior</p>
+                <p>Reliability and validity assume human respondents with human cognitive limits. LLMs have entirely different failure modes.</p>
+              </div>
+            </button>
+            <button class="problem-card" data-pid="align">
+              <div class="pc-header">
+                <h3>Human Alignment</h3>
+                <span class="pc-toggle">+</span>
+              </div>
+              <div class="pc-body">
+                <p class="pc-issue">Humans are not ground truth</p>
+                <p>Humans are biased, inconsistent, and don't scale. LLMs sometimes outperform them. Misalignment is not always wrongness.</p>
+              </div>
+            </button>
+            <button class="problem-card" data-pid="acc">
+              <div class="pc-header">
+                <h3>Accuracy</h3>
+                <span class="pc-toggle">+</span>
+              </div>
+              <div class="pc-body">
+                <p class="pc-issue">Crowds out other criteria</p>
+                <p>Compliance is skipped. Precision is almost never tested. Probabilistic systems are treated as deterministic.</p>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════
+             §2 — THEORY: classical → metrology
+             ═══════════════════════════════════════════ -->
+
+        <!-- §2.A · TWO DEFAULTS THAT MISS -->
+        <section>
+          <p class="slide-kicker">§2 · First principles</p>
+          <h2>Neither &ldquo;tool&rdquo; nor &ldquo;person&rdquo; captures what an LLM does</h2>
+          <p class="silver-note" style="margin:0 auto 0.7rem; max-width:900px; text-align:center;">
+            What does scientific, rigorous use of an LLM require? Start from what the thing actually is.
+          </p>
+          <div class="pillar-grid" style="grid-template-columns:1fr 1fr;">
+            <article class="slide-card" style="border-top:4px solid #595959;">
+              <h3>Default 1 &middot; LLM as computer tool</h3>
+              <p>Functional correctness. Pass/fail tests. Throughput. Accuracy on a fixed benchmark. Treat the model like a deterministic function.</p>
+              <p style="margin-top:0.6rem;"><span style="font-weight:600; color:#595959;">Misses:</span> LLMs are non-deterministic by design. &ldquo;Same input, same output&rdquo; fails even at temperature zero across deployments.</p>
+            </article>
+            <article class="slide-card" style="border-top:4px solid #595959;">
+              <h3>Default 2 &middot; LLM as person</h3>
+              <p>Psychometric measurement. Inter-rater reliability with human coders. Validated coding schemes. Treat the LLM as another annotator.</p>
+              <p style="margin-top:0.6rem;"><span style="font-weight:600; color:#595959;">Misses:</span> exponentially large output space, semantic equivalence, two confidence channels that can disagree, RLHF-induced overconfidence. None of which a human coder has.</p>
+            </article>
+          </div>
+          <p style="text-align:center; font-style:italic; margin:1rem auto 0; max-width:880px; color:#191919; font-size:1.05em;">
+            Both defaults import assumptions the model violates.
+          </p>
+        </section>
+
+        <!-- §2.B · FROM CLASSICAL MEASUREMENT TO METROLOGY (merges old 7, 9, 10) -->
+        <section>
+          <p class="slide-kicker">§2 · The metrology pivot</p>
+          <h2>From classical measurement to metrology</h2>
+          <p class="silver-note" style="text-align:center; margin:0 auto 0.7rem; max-width:900px;">
+            Classical measurement assumes a true score. Metrology asks how wide the plausible range is when no true score exists.
+          </p>
+          <div class="pillar-grid" style="grid-template-columns:1fr 1fr;">
+            <article class="slide-card" style="border-top:4px solid #595959;">
+              <h3 style="color:#595959;">Classical frame</h3>
+              <p class="slide-formula">observed = true score + error</p>
+              <p style="font-style:italic;">Is this measurement right or wrong relative to a known true value?</p>
+              <p style="margin-top:0.5rem;"><a class="cite" href="https://psycnet.apa.org/record/1968-35040-000" target="_blank" rel="noopener">(Lord &amp; Novick 1968, classical test theory)</a></p>
+            </article>
+            <article class="slide-card" style="border-top:4px solid #f1b300;">
+              <h3>Metrological frame</h3>
+              <p class="slide-formula">measurement result = best estimate &plusmn; uncertainty</p>
+              <p style="font-style:italic;">How much confidence can we place in this measurement?</p>
+              <p style="margin-top:0.5rem;"><a class="cite" href="https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf" target="_blank" rel="noopener">(JCGM 100:2008, GUM &sect;6.2.1)</a></p>
+            </article>
+          </div>
+          <p style="text-align:center; font-style:italic; color:#191919; margin:0.9rem auto 0.6rem; font-size:1em;">
+            Treat the LLM as a measurement instrument.
+          </p>
+          <div class="vocab-swap">
+            <span class="vocab-swap-label">Vocabulary shifts</span>
+            <span class="vocab-pair"><span class="from">validity</span><span class="arr">&rarr;</span><span class="to">accuracy</span></span>
+            <span class="vocab-pair"><span class="from">reliability</span><span class="arr">&rarr;</span><span class="to">precision</span></span>
+            <span class="vocab-pair"><span class="from">error</span><span class="arr">&rarr;</span><span class="to">uncertainty</span></span>
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════
+             TRANSITION INTO PRACTICE — what & how
+             ═══════════════════════════════════════════ -->
+
+        <!-- TRANSITION: What gets evaluated, and how -->
+        <section>
+          <p class="slide-kicker">From foundation to practice</p>
+          <h2>What gets evaluated, and how</h2>
+          <div class="pillar-grid" style="grid-template-columns:1fr 1fr; margin-top:0.6rem;">
+            <article class="slide-card" style="border-top:4px solid #f1b300;">
+              <h3>What gets evaluated</h3>
+              <p style="margin-top:0.5rem;"><strong>Protocol</strong>: the framework, the decisions a researcher makes, and the workflow for assessing them.</p>
+              <p style="font-size:0.78em; color:#595959; margin-top:0.6rem; font-style:italic;">
+                TaMPER &middot; Three decisions, two actions &middot; Two response formats &middot; Sample-Benchmark-Population
+              </p>
+            </article>
+            <article class="slide-card" style="border-top:4px solid #191919;">
+              <h3>How it gets evaluated</h3>
+              <p style="margin-top:0.5rem;"><strong>Criteria and Metrics</strong>: the specific things we measure, and the numbers we use to measure them.</p>
+              <p style="font-size:0.78em; color:#595959; margin-top:0.6rem; font-style:italic;">
+                Compliance &middot; Accuracy &middot; Precision &middot; Quality
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════
+             §3 — EVALUATION PROTOCOL: TaMPER + Two Response Formats
+             ═══════════════════════════════════════════ -->
+
+        <!-- 15. TaMPER FRAMEWORK (auto-animate to slide 16) -->
+        <section data-auto-animate>
+          <p class="slide-kicker">§3 · The protocol</p>
+          <h2 data-id="tamper-title">The TaMPER framework</h2>
+          <p class="silver-note" style="margin:0 auto 0.7rem; max-width:880px; text-align:center;">
+            Five components for documenting and evaluating any LLM-assisted analysis <a class="cite" href="https://arxiv.org/abs/2504.01037" target="_blank" rel="noopener">(Overton et al. 2025)</a>.
+          </p>
+          <div class="pillar-grid" style="grid-template-columns:repeat(5,1fr); gap:0.5rem;">
+            <article class="slide-card" data-id="card-T" style="border-top:4px solid #f1b300;">
+              <h3 style="font-size:1.3em; margin:0;">T</h3>
+              <p style="font-size:0.9em; font-weight:600; margin:0.3rem 0;">Task</p>
+              <p style="font-size:0.78em; margin:0;">What you want the LLM to do.</p>
+            </article>
+            <article class="slide-card" data-id="card-M" style="border-top:4px solid #f1b300;">
+              <h3 style="font-size:1.3em; margin:0;">M</h3>
+              <p style="font-size:0.9em; font-weight:600; margin:0.3rem 0;">Model</p>
+              <p style="font-size:0.78em; margin:0;">Which LLM, configured how.</p>
+            </article>
+            <article class="slide-card" data-id="card-P" style="border-top:4px solid #f1b300;">
+              <h3 style="font-size:1.3em; margin:0;">P</h3>
+              <p style="font-size:0.9em; font-weight:600; margin:0.3rem 0;">Prompt</p>
+              <p style="font-size:0.78em; margin:0;">How you instruct it.</p>
+            </article>
+            <article class="slide-card" data-id="card-E" style="border-top:4px solid #191919;">
+              <h3 style="font-size:1.3em; margin:0;">E</h3>
+              <p style="font-size:0.9em; font-weight:600; margin:0.3rem 0;">Evaluation</p>
+              <p style="font-size:0.78em; margin:0;">How you validate the outputs.</p>
+            </article>
+            <article class="slide-card" data-id="card-R" style="border-top:4px solid #191919;">
+              <h3 style="font-size:1.3em; margin:0;">R</h3>
+              <p style="font-size:0.9em; font-weight:600; margin:0.3rem 0;">Reporting</p>
+              <p style="font-size:0.78em; margin:0;">How you document everything.</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- 16. TaMP DECISIONS, E/R ACTIONS (auto-animate from slide 15) -->
+        <section data-auto-animate>
+          <p class="slide-kicker">§3 · The protocol</p>
+          <h2 data-id="tamper-title">Three decisions, two actions</h2>
+          <div style="max-width:920px; margin:0.4rem auto 0;">
+            <p style="text-align:center; color:#595959; font-size:0.74em; letter-spacing:0.12em; text-transform:uppercase; margin:0 0 0.45rem; font-weight:600;">Decision points &middot; what the researcher chooses</p>
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.5rem;">
+              <article class="slide-card" data-id="card-T" style="border-top:4px solid #f1b300;">
+                <h3 style="font-size:1.3em; margin:0;">T</h3>
+                <p style="font-size:0.9em; font-weight:600; margin:0.3rem 0;">Task</p>
+                <p style="font-size:0.78em; margin:0;">What is being measured?</p>
+              </article>
+              <article class="slide-card" data-id="card-M" style="border-top:4px solid #f1b300;">
+                <h3 style="font-size:1.3em; margin:0;">M</h3>
+                <p style="font-size:0.9em; font-weight:600; margin:0.3rem 0;">Model</p>
+                <p style="font-size:0.78em; margin:0;">Which instrument?</p>
+              </article>
+              <article class="slide-card" data-id="card-P" style="border-top:4px solid #f1b300;">
+                <h3 style="font-size:1.3em; margin:0;">P</h3>
+                <p style="font-size:0.9em; font-weight:600; margin:0.3rem 0;">Prompt</p>
+                <p style="font-size:0.78em; margin:0;">How is the instrument configured?</p>
+              </article>
+            </div>
+            <div style="text-align:center; margin:0.55rem 0; color:#f1b300; font-size:1.7em; line-height:1; font-weight:700;">&darr;</div>
+            <p style="text-align:center; color:#191919; font-size:0.74em; letter-spacing:0.12em; text-transform:uppercase; margin:0 0 0.45rem; font-weight:600;">Actions on those decisions</p>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+              <article class="slide-card" data-id="card-E" style="border-top:4px solid #191919;">
+                <h3 style="font-size:1.3em; margin:0;">E</h3>
+                <p style="font-size:0.9em; font-weight:600; margin:0.3rem 0;">Evaluation</p>
+                <p style="font-size:0.78em; margin:0;">Validate the chosen task, model, and prompt against compliance, accuracy, and precision.</p>
+              </article>
+              <article class="slide-card" data-id="card-R" style="border-top:4px solid #191919;">
+                <h3 style="font-size:1.3em; margin:0;">R</h3>
+                <p style="font-size:0.9em; font-weight:600; margin:0.3rem 0;">Reporting</p>
+                <p style="font-size:0.78em; margin:0;">Document each decision and its validation in a way a reviewer can audit.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- 17. TWO RESPONSE FORMATS (with @hammyp703 example) -->
+        <section>
+          <p class="slide-kicker">§3 · The protocol</p>
+          <h2>Two response formats, two evaluation paths</h2>
+          <div style="background:#fff8df; border-left:6px solid #f1b300; padding:0.7rem 1rem; max-width:880px; margin:0.4rem auto 0.9rem; text-align:left; font-size:0.88em; line-height:1.5;">
+            <p style="margin:0; color:#191919; font-size:0.78em; letter-spacing:0.05em; text-transform:uppercase; font-weight:700;">Prompt</p>
+            <p style="margin:0.2rem 0 0.4rem;">Is this tweet toxic? Return a label and a brief explanation.</p>
+            <p style="margin:0; color:#191919; font-size:0.78em; letter-spacing:0.05em; text-transform:uppercase; font-weight:700;">Tweet</p>
+            <p style="margin:0.2rem 0; font-family:'Courier New',monospace;">@hammyp703 @Reuters Fake news try again loser</p>
+          </div>
+          <div class="pillar-grid" style="grid-template-columns:1fr 1fr;">
+            <article class="slide-card" style="border-top:4px solid #f1b300;">
+              <h3>Direct response</h3>
+              <p style="font-family:'Courier New',monospace; font-size:1.05em; margin:0.4rem 0;"><strong>True</strong></p>
+              <p style="font-size:0.85em; color:#191919; margin-top:0.5rem; line-height:1.4;">
+                Evaluate with: <strong>compliance</strong>, <strong>accuracy</strong>, <strong>precision</strong>.
+              </p>
+            </article>
+            <article class="slide-card" style="border-top:4px solid #191919;">
+              <h3>Explanation</h3>
+              <p style="font-size:0.85em; font-style:italic; margin:0.4rem 0; line-height:1.4;">
+                "The comment directly insults the addressed users, which is rude and disrespectful..."
+              </p>
+              <p style="font-size:0.85em; color:#191919; margin-top:0.5rem; line-height:1.4;">
+                Evaluate with: <strong>LLM-as-judge</strong>, <strong>embeddings</strong>.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <!-- 18. SBP CONCEPT -->
+        <section>
+          <p class="slide-kicker">§3 · The protocol &middot; Concept</p>
+          <h2>Sample &rarr; Benchmark &rarr; Population</h2>
+          <div class="pap-flow">
+            <div class="pap-step">
+              <h4>Sample</h4>
+              <p>Small representative subset, hand-coded by experts.</p>
+            </div>
+            <div class="pap-arrow">&rarr;</div>
+            <div class="pap-step">
+              <h4>Benchmark</h4>
+              <p>Establish performance benchmarks for compliance, accuracy, precision.</p>
+            </div>
+            <div class="pap-arrow">&rarr;</div>
+            <div class="pap-step">
+              <h4>Population</h4>
+              <p>Apply to full dataset. Compare to benchmarks. Identify where the population behaves unlike the sample.</p>
+            </div>
+          </div>
+          <p class="silver-note">A structured answer to: how much do I need to hand-code?</p>
+        </section>
+
+        <!-- 19. PPI PRACTICE — with worked SST-5 example -->
+        <section>
+          <p class="slide-kicker">§3 · The protocol &middot; Practice</p>
+          <h2>Prediction-Powered Inference: combining hand-coded and LLM-coded data</h2>
+          <p style="text-align:center; margin:0 0 0.5rem; color:#595959; font-size:0.78em;"><a class="cite" href="https://doi.org/10.1126/science.adi6000" target="_blank" rel="noopener">(Angelopoulos et al. 2023, <em>Science</em>)</a></p>
+          <div class="ppi-grid">
+            <div class="ppi-step">Setup</div>
+            <div class="ppi-desc">Hand-code a calibration set; let the LLM code the full corpus.</div>
+            <div class="ppi-result">Calibration set: 200 hand-coded &middot; Unlabeled corpus: 2,010 LLM-coded</div>
+
+            <div class="ppi-step">Estimator</div>
+            <div class="ppi-desc">ML estimate on everything plus a correction for ML error, estimated on the calibration set.</div>
+            <div class="ppi-result">
+              <table class="ppi-table">
+                <thead>
+                  <tr>
+                    <th>Method</th>
+                    <th>Point estimate</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="row-win"><td>PPI++</td><td>2.055</td></tr>
+                  <tr class="row-naive"><td>Naive (200 labels only)</td><td>2.160</td></tr>
+                  <tr class="row-truth"><td>True population mean</td><td>2.053</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="ppi-step">Guarantee</div>
+            <div class="ppi-desc">The resulting confidence interval is valid regardless of how good the LLM is.</div>
+            <div class="ppi-result">
+              <table class="ppi-table">
+                <thead>
+                  <tr>
+                    <th>Method</th>
+                    <th>95% CI</th>
+                    <th>Width</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="row-win"><td>PPI++</td><td>[1.954, 2.156]</td><td>0.202</td></tr>
+                  <tr class="row-naive"><td>Naive (200 labels only)</td><td>[1.975, 2.345]</td><td>0.369</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="silver-note" style="margin:0.8rem auto 0; max-width:980px; text-align:center; line-height:1.5;">
+            Worked example: SST-5 sentiment, mean human rating on a 0&ndash;4 scale. Total n = 2,210, predicted by qwen3.5-122b.
+          </p>
+        </section>
+
+        <!-- ═══════════════════════════════════════════
+             §4 — EVALUATION CRITERIA (overview)
+             ═══════════════════════════════════════════ -->
+
+        <!-- 20. C-A-P MINIMUM FLOOR + QUALITY TREE -->
+        <section>
+          <p class="slide-kicker">§4 · Criteria overview</p>
+          <h2>The minimum floor: Compliance &rarr; Accuracy &rarr; Precision</h2>
+          <div class="crit-flow">
+            <div class="step">Compliance</div>
+            <div class="step">Accuracy</div>
+            <div class="step">Precision</div>
+          </div>
+
+          <div style="max-width:1100px; margin:0.7rem auto 0;">
+            <div class="quality-tree">
+              <div class="quality-tree-header">
+                <span class="quality-umbrella">Quality</span>
+                <span class="quality-tagline">presupposes the floor</span>
+              </div>
+              <div class="quality-grid" style="grid-template-columns:repeat(4, 1fr);">
+                <div class="quality-cat">
+                  <div class="quality-cat-name">Linguistic</div>
+                  <div class="quality-leaf">Fluency</div>
+                  <div class="quality-leaf">Coherence</div>
+                </div>
+                <div class="quality-cat">
+                  <div class="quality-cat-name">Logic</div>
+                  <div class="quality-leaf">Entailment</div>
+                  <div class="quality-leaf">Plausibility</div>
+                </div>
+                <div class="quality-cat">
+                  <div class="quality-cat-name">Information Fidelity</div>
+                  <div class="quality-leaf">Factuality</div>
+                  <div class="quality-leaf">Faithfulness</div>
+                  <div class="quality-leaf">Relevance</div>
+                </div>
+                <div class="quality-cat">
+                  <div class="quality-cat-name">Informativeness</div>
+                  <div class="quality-leaf">Information depth</div>
+                  <div class="quality-leaf">Restatement</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 21. SIGNAL-IN-DATA vs INSTRUMENT-HEALTH FRAMING -->
+        <section>
+          <p class="slide-kicker">§4 · Criteria overview</p>
+          <h2>Two questions: signal in the data, health of the instrument</h2>
+          <div class="pillar-grid" style="grid-template-columns:1fr 1fr; margin-top:0.6rem;">
+            <article class="slide-card" style="border-top:4px solid #595959;">
+              <h3>Signal in the data</h3>
+              <p style="letter-spacing:0.06em; text-transform:uppercase; color:#595959; font-weight:700; margin:0.25rem 0 0.5rem;">Accuracy &middot; Precision</p>
+              <p>Did the LLM read the data correctly, and how much of what we observe is real signal versus run-to-run noise?</p>
+            </article>
+            <article class="slide-card" style="border-top:4px solid #f1b300;">
+              <h3>Health of the instrument</h3>
+              <p style="letter-spacing:0.06em; text-transform:uppercase; color:#595959; font-weight:700; margin:0.25rem 0 0.5rem;">Compliance &middot; Quality</p>
+              <p>Is the measurement instrument actually working &mdash; producing parseable output and reasoning coherently about the inputs it sees?</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════
+             §5 — CRITERIA & METRICS (with examples)
+             ═══════════════════════════════════════════ -->
+
+        <!-- 22. COMPLIANCE -->
+        <section>
+          <p class="slide-kicker">§5 · Compliance</p>
+          <h2>Compliance: does the output match the required structure?</h2>
+          <div class="pillar-grid" style="grid-template-columns:1fr 1fr;">
+            <article class="slide-card">
+              <h3>What it measures</h3>
+              <p>Schema match. Are the fields, types, and labels what was requested?</p>
+            </article>
+            <article class="slide-card">
+              <h3>Metrics</h3>
+              <ul>
+                <li>% correct data type</li>
+                <li>% missing fields</li>
+                <li>Schema validation rate</li>
+              </ul>
+            </article>
+          </div>
+          <div class="results-callout">
+            <p class="results-label">HQ2 case &middot; Compliance (stance detection)</p>
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Established prompt</th>
+                  <th>Revised prompt</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Command A</td><td>99.98%</td><td>100.00%</td></tr>
+                <tr><td>GPT OSS</td><td>100.00%</td><td>100.00%</td></tr>
+                <tr><td>Phi 4</td><td>100.00%</td><td>100.00%</td></tr>
+                <tr><td>Qwen 3</td><td>100.00%</td><td>100.00%</td></tr>
+              </tbody>
+            </table>
+            <p class="results-takeaway">Structured outputs delivered ~100% compliance across every cell.</p>
+          </div>
+        </section>
+
+        <!-- 23. ACCURACY -->
+        <section>
+          <p class="slide-kicker">§5 · Accuracy</p>
+          <h2>Accuracy: how close to a reference value?</h2>
+          <div class="pillar-grid" style="grid-template-columns:1fr 1fr;">
+            <article class="slide-card">
+              <h3>What it measures</h3>
+              <p>Closeness of measurements to a reference, whether objective ground truth or expert human judgment. Captures systematic deviation.</p>
+              <p style="color:#595959; margin-top:0.5rem;">Corresponds to validity in classical terms.</p>
+            </article>
+            <article class="slide-card">
+              <h3>Per-output metrics</h3>
+              <ul>
+                <li>Exact match</li>
+                <li>F1 score</li>
+                <li>Classification precision (PPV), recall</li>
+                <li>Correlation with human coding</li>
+              </ul>
+            </article>
+          </div>
+          <div class="results-callout">
+            <p class="results-label">HQ2 case &middot; Accuracy (stance detection)</p>
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Established prompt</th>
+                  <th>Revised prompt</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Command A</td><td>55.19%</td><td class="row-win">72.78%</td></tr>
+                <tr><td>GPT OSS</td><td>70.61%</td><td>70.04%</td></tr>
+                <tr><td>Phi 4</td><td>45.59%</td><td class="row-win">47.58%</td></tr>
+                <tr><td>Qwen 3</td><td>68.58%</td><td class="row-win">70.02%</td></tr>
+              </tbody>
+            </table>
+            <p class="results-takeaway">Are these differences real, or noise? The next slide answers that.</p>
+          </div>
+        </section>
+
+        <!-- 24. STATISTICAL TESTS + HQ2 ACCURACY -->
+        <section>
+          <p class="slide-kicker">§5 · Accuracy &middot; Signal vs. noise</p>
+          <h2>Statistical-difference tests separate signal from noise</h2>
+          <article class="slide-card" style="max-width:760px; margin:0.4rem auto 0;">
+            <h3>Tests</h3>
+            <ul>
+              <li><strong>McNemar:</strong> accuracy differences (paired)</li>
+              <li><strong>Kolmogorov-Smirnov:</strong> distribution differences</li>
+              <li><strong>Mann-Whitney U:</strong> median rank differences</li>
+              <li><strong>Wasserstein:</strong> overall distribution distance</li>
+              <li><strong>Welch's t:</strong> mean differences, unequal variance</li>
+            </ul>
+          </article>
+          <div class="results-callout">
+            <p class="results-label">HQ2 case &middot; Accuracy with McNemar (stance detection)</p>
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Established</th>
+                  <th>Revised</th>
+                  <th>McNemar &chi;&sup2;</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Command A</td><td>55.19%</td><td class="row-win">72.78%</td><td>272.0***</td></tr>
+                <tr><td>GPT OSS</td><td>70.61%</td><td>70.04%</td><td class="row-naive">153.0</td></tr>
+                <tr><td>Phi 4</td><td>45.59%</td><td class="row-win">47.58%</td><td>379.0***</td></tr>
+                <tr><td>Qwen 3</td><td>68.58%</td><td class="row-win">70.02%</td><td>280.0**</td></tr>
+              </tbody>
+            </table>
+            <p class="results-takeaway">GPT OSS difference is noise (p &gt; 0.05); the framework directs you to the next criterion. <span style="color:#595959;">* p&lt;.05 &middot; ** p&lt;.01 &middot; *** p&lt;.001</span></p>
+          </div>
+        </section>
+
+        <!-- 25. PRECISION -->
+        <section>
+          <p class="slide-kicker">§5 · Precision</p>
+          <h2>Precision: how consistent across repeated runs?</h2>
+          <div class="pillar-grid" style="grid-template-columns:1fr 1fr;">
+            <article class="slide-card">
+              <h3>What it measures</h3>
+              <p>Output consistency under repeated application to the same input. <strong>5+ iterations</strong>.</p>
+              <p style="color:#595959; margin-top:0.5rem;">Not the classification "precision" (PPV). Corresponds to reliability in classical terms.</p>
+            </article>
+            <article class="slide-card">
+              <h3>Metrics</h3>
+              <ul>
+                <li><strong>Agreement rate</strong> (categorical)</li>
+                <li><strong>Standard deviation</strong> (numeric)</li>
+                <li><strong>ICC</strong> (ordinal)</li>
+                <li><strong>Krippendorff's &alpha;</strong> (mixed types)</li>
+              </ul>
+            </article>
+          </div>
+          <div class="results-callout">
+            <p class="results-label">HQ2 case &middot; Precision (stance detection, 5 iterations)</p>
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th rowspan="2">Model</th>
+                  <th colspan="2" class="th-group">Krippendorff's &alpha;</th>
+                  <th colspan="2" class="th-group">Agreement rate</th>
+                </tr>
+                <tr>
+                  <th class="th-sub">Established</th>
+                  <th class="th-sub">Revised</th>
+                  <th class="th-sub">Established</th>
+                  <th class="th-sub">Revised</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Command A</td><td>0.71</td><td class="row-win">0.95</td><td>86.97%</td><td class="row-win">98.01%</td></tr>
+                <tr><td>GPT OSS</td><td>0.89</td><td>0.90</td><td>96.06%</td><td>96.44%</td></tr>
+                <tr><td>Phi 4</td><td>0.72</td><td class="row-win">0.81</td><td>88.03%</td><td class="row-win">91.89%</td></tr>
+                <tr><td>Qwen 3</td><td>0.74</td><td class="row-win">0.83</td><td>89.77%</td><td class="row-win">93.52%</td></tr>
+              </tbody>
+            </table>
+            <p class="results-takeaway">Precision broke the tie for Command A: same accuracy region, dramatically tighter agreement.</p>
+          </div>
+        </section>
+
+        <!-- 26. SUBJECTIVE EVALUATION INTRO -->
+        <section>
+          <p class="slide-kicker">§5 · When the output is text</p>
+          <h2>Explanations and Semantic Similarity</h2>
+          <div style="background:#fff; border-top:3px solid #f1b300; box-shadow:0 2px 8px rgba(0,0,0,0.06); padding:0.9rem 1.2rem; max-width:780px; margin:0.4rem auto; text-align:left;">
+            <table style="width:100%; font-size:0.95em; border-collapse:collapse;">
+              <tbody>
+                <tr style="border-bottom:1px solid #e6e6e6;">
+                  <td style="padding:0.5rem;">&ldquo;I love my wife.&rdquo;</td>
+                  <td style="padding:0.5rem;">&ldquo;My wife is great.&rdquo;</td>
+                  <td style="padding:0.5rem; color:#191919; font-weight:700; text-align:right;">High cosine</td>
+                </tr>
+                <tr>
+                  <td style="padding:0.5rem;">&ldquo;I love my wife.&rdquo;</td>
+                  <td style="padding:0.5rem;">&ldquo;Ice cream is cold.&rdquo;</td>
+                  <td style="padding:0.5rem; color:#595959; font-weight:700; text-align:right;">Low cosine</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="closing-line" style="margin-top:0.5rem;">Embeddings capture meaning, not shared words. That makes them useful when the output is free text rather than a label.</p>
+        </section>
+
+        <!-- 28. PAIRWISE INTERACTIVE -->
+        <section>
+          <p class="slide-kicker">§5 · Embedding metrics &middot; Try it</p>
+          <h2>Semantic similarity, hands on</h2>
+          <p class="silver-note" style="margin:0 auto 0.4rem; max-width:880px;">
+            Click any two sentences. Toggle the matrix between cosine similarity and lexical overlap to see how the two methods see different structure in the same data.
+          </p>
+          <div id="emb-widget" class="emb-widget">
+            <div class="emb-sentences"></div>
+            <div class="emb-matrix-wrap">
+              <div class="emb-matrix-controls">
+                <button class="emb-mode-btn active" data-mode="cosine">Cosine similarity</button>
+                <button class="emb-mode-btn" data-mode="jaccard">Lexical overlap</button>
+              </div>
+              <div class="emb-matrix"></div>
+              <p class="emb-matrix-caption">All pairs. Click any cell to compare.</p>
+            </div>
+            <div class="emb-comparison empty">Select two sentences to see a comparison.</div>
+          </div>
+        </section>
+
+        <!-- 28b. SENTIMENT EXPLANATION COSINE SIMILARITY BY PROMPT -->
+        <section>
+          <p class="slide-kicker">§5 · Embedding metrics &middot; Sentiment</p>
+          <h2>Average cosine similarity of explanations, by prompt</h2>
+          <p class="silver-note" style="text-align:center; margin:0.4rem auto 0.3rem; max-width:1100px;">
+            Sentiment analysis explanations &middot; faceted by model &middot; KDE of average pairwise cosine similarity, established vs. revised prompt overlaid.
+          </p>
+          <div class="judge-acc-grid" data-source="sent_cosine_by_prompt.json"></div>
+        </section>
+
+        <!-- 29. COSINE MATCH/MISMATCH MODEL-SELECTOR WIDGET -->
+        <section>
+          <p class="slide-kicker">§5 · Embedding metrics &middot; Try it</p>
+          <h2>Match vs mismatch raw cosine, revised prompt</h2>
+          <p class="silver-note" style="text-align:center; margin:0.4rem auto 0.3rem; max-width:1100px;">
+            Pairwise cosine similarity across iterations (revised prompt). Match = iterations agreed on the answer; mismatch = they disagreed.
+          </p>
+          <div class="judge-acc-grid" data-source="cosine_revised_match_mismatch.json"></div>
+        </section>
+
+        <!-- 31. HARSH vs NOT-HARSH JUDGE — worked example for secondary criteria -->
+        <section>
+          <p class="slide-kicker">§5 · LLM-as-judge &middot; Worked example</p>
+          <h2>Quality criteria example: Harsh and lenient judges measure different things</h2>
+          <p class="silver-note" style="text-align:center; max-width:1040px; margin:0 auto 0.4rem;">
+            9 quality questions on a 5-point Likert scale, organized into 4 buckets. Same judge (GPT OSS 120B), same data (400 sentiment outputs &times; 4 models). Only the prompt changes &mdash; three lines added asking the judge to be "extremely harsh, but fair."
+          </p>
+          <div class="results-callout" style="padding:0.55rem 0.8rem;">
+            <p class="results-label" style="margin-bottom:0.35rem;">Mean rating across 4 models &middot; Not Harsh &rarr; Harsh</p>
+            <table class="results-table judge-table">
+              <thead>
+                <tr>
+                  <th colspan="2" class="th-group" style="background:#fff8df;">Linguistic</th>
+                  <th colspan="2" class="th-group" style="background:#eef4fb;">Logic</th>
+                  <th colspan="3" class="th-group" style="background:#f3f1ea;">Information Fidelity</th>
+                  <th colspan="2" class="th-group" style="background:#f4ebef;">Informativeness</th>
+                </tr>
+                <tr>
+                  <th class="th-sub">Fluency</th>
+                  <th class="th-sub">Coherence</th>
+                  <th class="th-sub">Entailment</th>
+                  <th class="th-sub">Plausibility</th>
+                  <th class="th-sub">Factuality</th>
+                  <th class="th-sub">Faithfulness</th>
+                  <th class="th-sub">Relevance</th>
+                  <th class="th-sub">Information</th>
+                  <th class="th-sub">Restatement</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row-naive">
+                  <td>4.58</td><td>4.87</td>
+                  <td>4.94</td><td>4.07</td>
+                  <td>4.75</td><td>4.45</td><td>5.00</td>
+                  <td>3.83</td><td>4.36</td>
+                </tr>
+                <tr class="row-win">
+                  <td>4.36</td><td class="cell-flag">4.21</td>
+                  <td>4.87</td><td>3.81</td>
+                  <td>4.60</td><td>4.35</td><td>5.00</td>
+                  <td>3.73</td><td>4.27</td>
+                </tr>
+                <tr class="row-delta">
+                  <td>&minus;0.22</td><td class="cell-flag">&minus;0.65</td>
+                  <td>&minus;0.07</td><td>&minus;0.26</td>
+                  <td>&minus;0.16</td><td>&minus;0.10</td><td>0.00</td>
+                  <td>&minus;0.10</td><td>&minus;0.09</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="judge-row-key"><span class="key-naive">&#9632;</span> Not Harsh &nbsp;&middot;&nbsp; <span class="key-win">&#9632;</span> Harsh &nbsp;&middot;&nbsp; <span class="key-delta">&#9632;</span> &Delta;</p>
+          </div>
+        </section>
+
+        <!-- 31c. JUDGE SCORE DISTRIBUTIONS — harsh vs. not harsh -->
+        <section>
+          <p class="slide-kicker">§5 · LLM-as-judge &middot; Distributions</p>
+          <h2>Harsh and not-harsh produce different score distributions</h2>
+          <p class="silver-note" style="text-align:center; margin:0.4rem auto 0.3rem; max-width:1100px;">
+            Mean judge score per output, n = 400 per model. Harsh and not-harsh prompts overlaid as KDE curves.
+          </p>
+          <div class="judge-acc-grid" data-source="judge_score_by_harsh.json"></div>
+          <p class="pull-line" style="margin-top:0.45rem; text-align:center;">Same outputs, same judge model &mdash; only the prompt differs. The harsh prompt shifts the entire distribution down and widens it.</p>
+        </section>
+
+        <!-- 31d. JUDGE SCORE DISTRIBUTIONS — by classification accuracy (harsh) -->
+        <section>
+          <p class="slide-kicker">§5 · LLM-as-judge &middot; Distributions</p>
+          <h2>Under the harsh prompt, judge scores track accuracy</h2>
+          <p class="silver-note" style="text-align:center; margin:0.4rem auto 0.3rem; max-width:1100px;">
+            Harsh prompt only. Mean judge score split by whether the underlying sentiment classification was correctly classified.
+          </p>
+          <div class="judge-acc-grid" data-source="judge_score_by_accuracy.json"></div>
+          <p class="pull-line" style="margin-top:0.45rem; text-align:center;">Three of four models show separation between accurate and inaccurate outputs. Lenient scoring compresses this signal away.</p>
+        </section>
+
+        <!-- 31b. SIGNIFICANCE TESTS: harsh vs not-harsh -->
+        <section>
+          <p class="slide-kicker">§5 · LLM-as-judge &middot; Worked example</p>
+          <h2>Confirming the harsh effect with distribution tests</h2>
+          <div class="results-callout" style="margin:0.5rem auto 0; max-width:1100px;">
+            <p class="results-label">Meaning of tests</p>
+            <table class="results-table sig-meaning">
+              <thead>
+                <tr><th>Test</th><th>Interpretation</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>t-test (Welch)</td><td>Difference in means</td></tr>
+                <tr><td>Mann&ndash;Whitney U</td><td>Difference in medians / ranks</td></tr>
+                <tr><td>Kolmogorov&ndash;Smirnov</td><td>Difference in distributions (CDF)</td></tr>
+                <tr><td>Wasserstein distance</td><td>Difference in distributions (distance metric)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="results-callout" style="margin:0.6rem auto 0; max-width:1100px;">
+            <p class="results-label">Significance testing &middot; harsh vs. not-harsh prompts</p>
+            <table class="results-table sig-results">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Kolmogorov&ndash;Smirnov</th>
+                  <th>Mann&ndash;Whitney U</th>
+                  <th>Wasserstein</th>
+                  <th>t-test (Welch)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Command A</td><td><strong>0.343</strong></td><td><strong>41,756</strong></td><td><strong>0.147</strong></td><td><strong>&minus;12.633</strong></td></tr>
+                <tr><td>Gemma 3</td><td><strong>0.470</strong></td><td><strong>35,362</strong></td><td><strong>0.173</strong></td><td><strong>&minus;15.178</strong></td></tr>
+                <tr><td>GPT OSS</td><td><strong>0.525</strong></td><td><strong>24,569</strong></td><td><strong>0.248</strong></td><td><strong>&minus;20.128</strong></td></tr>
+                <tr><td>Phi 4</td><td><strong>0.375</strong></td><td><strong>40,518</strong></td><td><strong>0.161</strong></td><td><strong>&minus;12.779</strong></td></tr>
+              </tbody>
+            </table>
+            <p class="results-takeaway" style="font-style:italic;">Bold = p &lt; 0.1, statistically significant. Every test rejects the null in every model.</p>
+          </div>
+        </section>
+
+        <!-- 33. DEFENSIBLE SELECTION RECAP -->
+        <section>
+          <p class="slide-kicker">§5 · Recap</p>
+          <h2>From gut feel to defensible selection</h2>
+          <div class="pillar-grid" style="grid-template-columns:repeat(3,1fr);">
+            <article class="slide-card">
+              <h3>1. Choose with statistical evidence</h3>
+              <p>Not vibes.</p>
+            </article>
+            <article class="slide-card">
+              <h3>2. Report selection rationale</h3>
+              <p>In a way a reviewer can audit.</p>
+            </article>
+            <article class="slide-card">
+              <h3>3. Detect when differences are noise</h3>
+              <p>Pivot to secondary criteria.</p>
+            </article>
+          </div>
+          <p class="closing-line gold">The framework does not choose for you. It lets you defend the choice.</p>
+        </section>
+
+        <!-- ═══════════════════════════════════════════
+             §6 — CONCLUSION
+             ═══════════════════════════════════════════ -->
+
+        <!-- 35. MONDAY MORNING -->
+        <section>
+          <p class="slide-kicker">§6 · Takeaway</p>
+          <h2>Three things to take into your next paper</h2>
+          <div class="takeaway-card">
+            <p><span class="num">1</span><strong>Treat LLMs as measurement instruments.</strong> Report the instrument's specs. Interpret outputs as carrying uncertainty, not ground truth.</p>
+          </div>
+          <div class="takeaway-card">
+            <p><span class="num">2</span><strong>Evaluate compliance, then accuracy, then precision, in that order.</strong> Use statistical tests to separate signal from noise. Run repeated iterations to make precision visible.</p>
+          </div>
+          <div class="takeaway-card">
+            <p><span class="num">3</span><strong>You do not have to choose between scale and rigor.</strong> Hand-code a calibration set. Run the LLM on the rest. Emerging tools like Prediction-Powered Inference can combine them with valid confidence intervals, even when the LLM is imperfect.</p>
+          </div>
+          <p class="closing-line gold" style="margin-top:1.5rem;">The infrastructure for rigorous, scalable LLM-assisted social science is being built right now.</p>
+        </section>
+
+        <!-- 36. THANKS / CONTACT -->
+        <section>
+          <p class="slide-kicker">§6 &middot; Thank you</p>
+          <h2>Thank you.</h2>
+          <p style="text-align:center; font-style:italic; color:#595959; margin:0.6rem auto 1.2rem; font-size:1.05em; max-width:880px;">
+            Questions, pushback, collaborations &mdash; all welcome.
+          </p>
+          <div class="pillar-grid" style="grid-template-columns:repeat(3, 1fr); gap:0.8rem; max-width:1100px; margin:0 auto;">
+            <article class="slide-card" style="border-top:4px solid #f1b300; text-align:center;">
+              <h3>Website</h3>
+              <p style="margin-top:0.5rem;"><a href="https://michaeloverton.net" target="_blank" rel="noopener" style="color:#191919; text-decoration:none; border-bottom:1px dotted #f1b300; font-family:'SF Mono', Menlo, Consolas, monospace;">michaeloverton.net</a></p>
+            </article>
+            <article class="slide-card" style="border-top:4px solid #f1b300; text-align:center;">
+              <h3>Email</h3>
+              <p style="margin-top:0.5rem;"><a href="mailto:moverton@uidaho.edu" style="color:#191919; text-decoration:none; border-bottom:1px dotted #f1b300; font-family:'SF Mono', Menlo, Consolas, monospace;">moverton@uidaho.edu</a></p>
+            </article>
+            <article class="slide-card" style="border-top:4px solid #f1b300; text-align:center;">
+              <h3>GitHub</h3>
+              <p style="margin-top:0.5rem;"><a href="https://github.com/mro0001" target="_blank" rel="noopener" style="color:#191919; text-decoration:none; border-bottom:1px dotted #f1b300; font-family:'SF Mono', Menlo, Consolas, monospace;">github.com/mro0001</a></p>
+            </article>
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════
+             APPENDIX — HQ2 prompts
+             ═══════════════════════════════════════════ -->
+
+        <!-- A1. ESTABLISHED PROMPT — STANCE DETECTION -->
+        <section>
+          <p class="slide-kicker">Appendix &middot; A1</p>
+          <h2>Established prompt &middot; Stance detection</h2>
+          <pre class="prompt-box"><span class="prompt-line">I want you to perform a data annotation task. Your task is to carefully read the text and identify the stance of the tweet regarding Amazon HQ2, HQ3, or HQ4 that is conveyed. Your response must belong to one of the four classes, depending on whether the tweet is Supportive, Neutral, Unsupportive, or Not about Amazon.</span>
+
+<span class="prompt-line">In your output, only respond with the name of the class: Supportive, Neutral, Unsupportive, or Not about Amazon, depending on the stance of the tweet toward Amazon HQ2, HQ3, or HQ4 that is conveyed in the tweet. In your output, I also want you to provide an explanation for the output.</span>
+
+<span class="prompt-line">Provide your response in the first line and provide the explanation for your response in the second line.</span>
+
+<span class="prompt-line">Text: &lt;{tweet}&gt;</span></pre>
+        </section>
+
+        <!-- A2. REVISED PROMPT — STANCE DETECTION -->
+        <section>
+          <p class="slide-kicker">Appendix &middot; A2</p>
+          <h2>Revised prompt &middot; Stance detection</h2>
+          <pre class="prompt-box"><span class="prompt-line"><strong>Task Overview:</strong> You are going to conduct a Stance analysis on a given tweet about Amazon HQ2, HQ3, or HQ4 and provide a brief explanation for your decision.</span>
+
+<span class="prompt-line"><strong>Definition:</strong> Stance analysis: you will identify the attitudes, feelings, judgments, or commitment that dictate the position of the Tweet author, specifically whether a tweet is Supportive, Neutral, Unsupportive, or Not about Amazon HQ2, HQ3, or HQ4.</span>
+
+<span class="prompt-line"><strong>Task:</strong> Carefully read the text below, identify the stance of the tweet conveyed regarding whether it is Supportive, Neutral, Unsupportive, or Not about Amazon HQ2, HQ3, or HQ4. Provide a brief explanation for your decision. Response classes: 1) Supportive, 2) Neutral, 3) Unsupportive, 4) Not about Amazon.</span>
+
+<span class="prompt-line">Tweet: {tweet}</span>
+
+<span class="prompt-line"><strong>Instructions:</strong> 1) Read all sections before responding. 2) Return valid JSON: <code>{Stance: &lt;...&gt;, Explanation: &lt;...&gt;}</code>. 3) Determine if the tweet is about Amazon HQ. 3a) If not, respond "Not about Amazon". 3b) If yes, determine Supportive, Neutral, or Unsupportive. 4) Verify your decision against the tweet. 5) Provide the explanation. 6) Output the final JSON.</span></pre>
+        </section>
+
+        <!-- A3. ESTABLISHED PROMPT — MULTI-CATEGORY -->
+        <section>
+          <p class="slide-kicker">Appendix &middot; A3</p>
+          <h2>Established prompt &middot; Multi-category classification</h2>
+          <pre class="prompt-box"><span class="prompt-line">I want you to perform a data annotation task. Your task is to carefully read the text and identify the category that best matches the Twitter Bio Description. Your response must belong to one of the four categories: Business Stakeholder, Politician or Government Account, Media, or General Public.</span>
+
+<span class="prompt-line">In your output, only respond with the name of the polarity: Business Stakeholder, Politician or Government Account, Media, or General Public, depending on the information in the Twitter Bio provided. In your output, I also want you to provide an explanation for the output.</span>
+
+<span class="prompt-line">Provide your response in the first line and provide the explanation for your response in the second line.</span>
+
+<span class="prompt-line">Twitter Bio: &lt;Twitter Bio&gt;</span></pre>
+        </section>
+
+        <!-- A4. REVISED PROMPT — MULTI-CATEGORY -->
+        <section>
+          <p class="slide-kicker">Appendix &middot; A4</p>
+          <h2>Revised prompt &middot; Multi-category classification</h2>
+          <pre class="prompt-box prompt-box-compact"><span class="prompt-line"><strong>Task Overview:</strong> Classify the author of a Twitter bio into one of 4 categories: General Public, Business Stakeholder, Media, Politicians and Government Accounts. Provide a brief explanation.</span>
+
+<span class="prompt-line"><strong>Definitions:</strong> <em>Business Stakeholder</em> &mdash; private-sector actors that gain from the deal (corporate reps, developers, lobbyists). <em>Politician or Government Account</em> &mdash; elected officials and civil servants with formal authority. <em>Media</em> &mdash; news outlets and reporters who frame the HQ2 competition. <em>General Public</em> &mdash; remaining individual users (residents, voters, organizers).</span>
+
+<span class="prompt-line"><strong>Task:</strong> Read the Twitter bio, identify the author's category, and provide a brief explanation. Categories: 1) Business Stakeholder, 2) Politician or Government Account, 3) Media, 4) General Public.</span>
+
+<span class="prompt-line">Twitter Bio: {Twitter Bio}</span>
+
+<span class="prompt-line"><strong>Instructions:</strong> 1) Read all sections before responding. 2) Return valid JSON: <code>{Category: &lt;...&gt;, Explanation: &lt;...&gt;}</code>. 3) Determine the best category for the bio. 4) Verify your choice against the definitions. 5) Justify why this category over the others. 6) Output the final JSON.</span></pre>
+        </section>
+
+      </div>
+    </div>
+
+    <script src="reveal/dist/reveal.js"></script>
+    <script src="slides-interactive.js"></script>
+    <script>
+      Reveal.initialize({
+        hash: true,
+        controls: true,
+        progress: true,
+        center: true,
+        slideNumber: true,
+        transition: "slide",
+        // Base canvas. Reveal scales this to fit the viewport while preserving aspect ratio.
+        // 1600x900 keeps content crisp at fullscreen on Retina and avoids clipping under
+        // typical Zoom screen-share downscaling (Zoom delivers up to 1080p; participants
+        // often view at 720p or smaller).
+        width: 1600,
+        height: 900,
+        margin: 0.06,
+        minScale: 0.2,
+        maxScale: 2.0
+      });
+    </script>
+
+    <!-- ═══════════════════════════════════════════
+         Click-to-reveal problem cards (slide 5)
+         ═══════════════════════════════════════════ -->
+    <script>
+      (function () {
+        const grid = document.getElementById("problems-grid");
+        if (!grid) return;
+        grid.querySelectorAll(".problem-card").forEach(function (card) {
+          card.addEventListener("click", function () {
+            card.classList.toggle("expanded");
+            const tog = card.querySelector(".pc-toggle");
+            if (tog) tog.textContent = card.classList.contains("expanded") ? "+" : "+";
+            // Reveal cached the slide's bounding box at render time; the
+            // pc-body max-height transition is 0.3s, so wait for it before
+            // asking Reveal to recompute the scale.
+            if (window.Reveal && Reveal.layout) {
+              setTimeout(function () { Reveal.layout(); }, 320);
+            }
+          });
+        });
+      })();
+    </script>
+
+    <!-- ═══════════════════════════════════════════
+         Use-case Input/LLM/Output interactive (slide 4)
+         ═══════════════════════════════════════════ -->
+    <script>
+      (function () {
+        const widget = document.getElementById("uc-widget");
+        if (!widget) return;
+        const EXAMPLES = {
+          classify: {
+            task: "Is this tweet toxic? Return true or false with a label.",
+            input: "@hammyp703 @Reuters Fake news try again loser",
+            output: '{ "toxic": true,\n  "label": "personal_attack" }'
+          },
+          extract: {
+            task: "Extract the budget line items from this paragraph. Return a JSON object with numeric values in dollars.",
+            input: "Project total: $245,000.\nPI salary: $80k.\nEquipment: $35,000.\nTravel: $12,000.\nIndirect: $58,000.",
+            output: '{ "total": 245000,\n  "pi_salary": 80000,\n  "equipment": 35000,\n  "travel": 12000,\n  "indirect": 58000 }'
+          },
+          qual: {
+            task: "Code this interview excerpt with up to three thematic codes from the codebook.",
+            input: "\"I felt like the program left me with no real options. They kept saying 'we will get back to you' but no one ever did.\"",
+            output: '[ "bureaucratic_obstacles",\n  "lack_of_responsiveness",\n  "felt_powerless" ]'
+          },
+          synth: {
+            task: "Generate three plausible open-ended responses to a survey question.",
+            input: "\"What is your biggest concern about AI in your job?\"",
+            output: "1. \"I worry about being replaced before I finish my career.\"\n2. \"My expertise feels devalued.\"\n3. \"Mostly I'm worried about reliability and oversight.\""
+          }
+        };
+        const taskEl = document.getElementById("uc-task");
+        const inputEl = document.getElementById("uc-input");
+        const outputEl = document.getElementById("uc-output");
+        const tabs = widget.querySelectorAll(".uc-tab");
+
+        function render(key) {
+          const ex = EXAMPLES[key];
+          if (!ex) return;
+          taskEl.classList.add("fading");
+          inputEl.classList.add("fading");
+          outputEl.classList.add("fading");
+          setTimeout(function () {
+            taskEl.textContent = ex.task;
+            inputEl.textContent = ex.input;
+            outputEl.textContent = ex.output;
+            taskEl.classList.remove("fading");
+            inputEl.classList.remove("fading");
+            outputEl.classList.remove("fading");
+            if (window.Reveal && Reveal.layout) Reveal.layout();
+          }, 120);
+        }
+
+        tabs.forEach(function (t) {
+          t.addEventListener("click", function () {
+            tabs.forEach(function (x) { x.classList.remove("active"); });
+            t.classList.add("active");
+            render(t.dataset.uc);
+          });
+        });
+
+        // initial render with the active tab
+        const active = widget.querySelector(".uc-tab.active");
+        render(active ? active.dataset.uc : "classify");
+      })();
+    </script>
+
+    <!-- ═══════════════════════════════════════════
+         Embedding similarity interactive widget
+         ═══════════════════════════════════════════ -->
+    <script>
+      (function () {
+        const SENTENCES = [
+          "The new policy will help local citizens.",
+          "The new policy will hurt local citizens.",
+          "This regulation benefits residents in our community.",
+          "Most survey respondents approved the new policy.",
+          "Most survey respondents rejected the new policy.",
+          "Local citizens will help paint the new community mural."
+        ];
+
+        // Real cosine similarity from sentence-transformers/all-mpnet-base-v2
+        const COSINE = [
+          [1.00, 0.63, 0.68, 0.46, 0.20, 0.48],
+          [0.63, 1.00, 0.40, 0.13, 0.43, 0.28],
+          [0.68, 0.40, 1.00, 0.40, 0.10, 0.29],
+          [0.46, 0.13, 0.40, 1.00, 0.49, 0.21],
+          [0.20, 0.43, 0.10, 0.49, 1.00, 0.07],
+          [0.48, 0.28, 0.29, 0.21, 0.07, 1.00]
+        ];
+
+        // Jaccard word overlap (after stopword removal on lowercased content words)
+        const JACCARD = [
+          [1.00, 0.67, 0.00, 0.22, 0.22, 0.50],
+          [0.67, 1.00, 0.00, 0.22, 0.22, 0.33],
+          [0.00, 0.00, 1.00, 0.00, 0.00, 0.10],
+          [0.22, 0.22, 0.00, 1.00, 0.71, 0.08],
+          [0.22, 0.22, 0.00, 0.71, 1.00, 0.08],
+          [0.50, 0.33, 0.10, 0.08, 0.08, 1.00]
+        ];
+
+        const widget = document.getElementById("emb-widget");
+        if (!widget) return;
+
+        let selected = [];
+        let mode = "cosine";
+
+        function colorForValue(v, m) {
+          const t = Math.max(0, Math.min(1, v));
+          if (m === "cosine") {
+            const r = Math.round(255 - (255 - 0xf1) * t);
+            const g = Math.round(255 - (255 - 0xb3) * t);
+            const b = Math.round(255 - (255 - 0x00) * t);
+            return "rgb(" + r + "," + g + "," + b + ")";
+          } else {
+            const c = Math.round(255 - 200 * t);
+            return "rgb(" + c + "," + c + "," + c + ")";
+          }
+        }
+
+        function renderSentences() {
+          const grid = widget.querySelector(".emb-sentences");
+          grid.innerHTML = "";
+          SENTENCES.forEach((s, i) => {
+            const div = document.createElement("div");
+            div.className = "emb-sentence" + (selected.includes(i) ? " selected" : "");
+            div.dataset.idx = i;
+            div.innerHTML = '<span class="emb-sentence-label">' + (i + 1) + "</span><span>" + s + "</span>";
+            div.addEventListener("click", () => toggleSelection(i));
+            grid.appendChild(div);
+          });
+        }
+
+        function toggleSelection(i) {
+          if (selected.includes(i)) {
+            selected = selected.filter((x) => x !== i);
+          } else {
+            if (selected.length >= 2) selected.shift();
+            selected.push(i);
+          }
+          renderSentences();
+          renderComparison();
+          renderMatrix();
+          if (window.Reveal && Reveal.layout) Reveal.layout();
+        }
+
+        function renderComparison() {
+          const panel = widget.querySelector(".emb-comparison");
+          if (selected.length !== 2) {
+            panel.classList.add("empty");
+            panel.innerHTML = "Select two sentences to see a comparison.";
+            return;
+          }
+          panel.classList.remove("empty");
+          const [a, b] = selected;
+          const cos = COSINE[a][b];
+          const jac = JACCARD[a][b];
+          const cosWidth = Math.max(2, cos * 100);
+          const jacWidth = Math.max(2, jac * 100);
+          const cosValueClass = cos < 0.15 ? "zero" : "";
+          const jacValueClass = jac < 0.15 ? "zero" : "";
+          panel.innerHTML =
+            '<div style="margin-bottom:0.6rem; line-height:1.5;">' +
+            '<div><span class="emb-sentence-label" style="background:#f1b300;color:#191919;">' + (a + 1) + '</span> &nbsp; ' + SENTENCES[a] + '</div>' +
+            '<div style="margin-top:0.3rem;"><span class="emb-sentence-label" style="background:#f1b300;color:#191919;">' + (b + 1) + '</span> &nbsp; ' + SENTENCES[b] + '</div>' +
+            '</div>' +
+            '<div class="emb-bar-row">' +
+            '<div class="emb-bar-label">Cosine similarity (semantic)</div>' +
+            '<div class="emb-bar"><div class="emb-bar-fill" style="width:' + cosWidth + '%;"></div><span class="emb-bar-value ' + cosValueClass + '">' + cos.toFixed(2) + '</span></div>' +
+            '</div>' +
+            '<div class="emb-bar-row">' +
+            '<div class="emb-bar-label">Lexical overlap (Jaccard, content words)</div>' +
+            '<div class="emb-bar"><div class="emb-bar-fill jaccard" style="width:' + jacWidth + '%;"></div><span class="emb-bar-value ' + jacValueClass + '">' + jac.toFixed(2) + '</span></div>' +
+            '</div>';
+        }
+
+        function renderMatrix() {
+          const matrix = widget.querySelector(".emb-matrix");
+          matrix.innerHTML = "";
+          const data = mode === "cosine" ? COSINE : JACCARD;
+
+          // top-left corner
+          const corner = document.createElement("div");
+          corner.className = "emb-matrix-cell header";
+          matrix.appendChild(corner);
+
+          // column headers
+          for (let j = 0; j < 6; j++) {
+            const h = document.createElement("div");
+            h.className = "emb-matrix-cell header";
+            h.textContent = j + 1;
+            matrix.appendChild(h);
+          }
+
+          // data rows
+          for (let i = 0; i < 6; i++) {
+            const rowLabel = document.createElement("div");
+            rowLabel.className = "emb-matrix-cell header";
+            rowLabel.textContent = i + 1;
+            matrix.appendChild(rowLabel);
+
+            for (let j = 0; j < 6; j++) {
+              const cell = document.createElement("div");
+              const v = data[i][j];
+              const isDiag = i === j;
+              cell.className = "emb-matrix-cell" + (isDiag ? " diag" : "");
+              if (!isDiag) {
+                cell.style.background = colorForValue(v, mode);
+                cell.style.color = v > 0.55 ? "#fff" : "#191919";
+                cell.textContent = v.toFixed(2);
+              } else {
+                cell.textContent = "—";
+              }
+              if (
+                !isDiag &&
+                selected.length === 2 &&
+                ((selected[0] === i && selected[1] === j) ||
+                  (selected[0] === j && selected[1] === i))
+              ) {
+                cell.style.outline = "3px solid #191919";
+                cell.style.outlineOffset = "-2px";
+              }
+              if (!isDiag) {
+                cell.addEventListener("click", () => {
+                  selected = [i, j];
+                  renderSentences();
+                  renderComparison();
+                  renderMatrix();
+                  if (window.Reveal && Reveal.layout) Reveal.layout();
+                });
+              }
+              matrix.appendChild(cell);
+            }
+          }
+        }
+
+        widget.querySelectorAll(".emb-mode-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            widget.querySelectorAll(".emb-mode-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            mode = btn.dataset.mode;
+            renderMatrix();
+          });
+        });
+
+        renderSentences();
+        renderComparison();
+        renderMatrix();
+      })();
+    </script>
+
+    <!-- ═══════════════════════════════════════════
+         Cosine match/mismatch model-selector widget
+         ═══════════════════════════════════════════ -->
+    <script>
+      (async function () {
+        const root = document.getElementById("cmm-widget");
+        if (!root) return;
+        let data;
+        try {
+          const r = await fetch("cosine_match_mismatch.json");
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          data = await r.json();
+        } catch (e) {
+          root.innerHTML = '<p style="color:#595959">Could not load cosine data: ' + e.message + "</p>";
+          return;
+        }
+
+        let activeModel = data.models[0].key;
+
+        // Build buttons
+        const ctrls = root.querySelector(".cmm-controls");
+        ctrls.innerHTML = data.models
+          .map((m) => '<button class="cmm-mode-btn" data-model="' + m.key + '">' + m.label + '</button>')
+          .join("");
+
+        // Build legend (static)
+        const legend = root.querySelector(".cmm-legend");
+        legend.innerHTML = data.curves
+          .map((c) => {
+            const swatch = c.dash
+              ? '<span class="cmm-legend-swatch" style="background:repeating-linear-gradient(90deg,' + c.color + ' 0 6px,transparent 6px 10px);"></span>'
+              : '<span class="cmm-legend-swatch" style="background:' + c.color + ';"></span>';
+            return '<span class="cmm-legend-item">' + swatch + '<span style="color:' + c.color + ';">' + c.label + '</span></span>';
+          })
+          .join("");
+
+        function renderPanel() {
+          const cellData = data.data[activeModel];
+          const modelLabel = (data.models.find((m) => m.key === activeModel) || {}).label || activeModel;
+          const xGrid = data.x_grid;
+          const w = 800, h = 280;
+          const padL = 50, padR = 14, padT = 14, padB = 38;
+          const innerW = w - padL - padR;
+          const innerH = h - padT - padB;
+          const xMin = xGrid[0], xMax = xGrid[xGrid.length - 1];
+
+          let yMax = 0;
+          data.curves.forEach((c) => {
+            cellData[c.key].y.forEach((y) => { if (y > yMax) yMax = y; });
+          });
+          yMax = yMax * 1.08 || 1;
+
+          function pathFor(yArr) {
+            let d = "";
+            for (let i = 0; i < xGrid.length; i++) {
+              const x = padL + (xGrid[i] - xMin) / (xMax - xMin) * innerW;
+              const y = padT + (1 - yArr[i] / yMax) * innerH;
+              d += (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1) + " ";
+            }
+            return d;
+          }
+
+          let svg = '<svg class="cmm-svg" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="xMidYMid meet">';
+          // Plot frame
+          svg += '<rect x="' + padL + '" y="' + padT + '" width="' + innerW + '" height="' + innerH + '" fill="#fafafa" stroke="#e0e0e0"/>';
+          // X-axis & gridlines
+          [0, 0.2, 0.4, 0.6, 0.8, 1.0].forEach((t) => {
+            const x = padL + t * innerW;
+            svg += '<line x1="' + x + '" y1="' + padT + '" x2="' + x + '" y2="' + (padT + innerH) + '" stroke="#e0e0e0" stroke-width="0.5" stroke-dasharray="2 2"/>';
+            svg += '<text x="' + x + '" y="' + (padT + innerH + 16) + '" text-anchor="middle" font-size="11" fill="#595959">' + t.toFixed(1) + '</text>';
+          });
+          svg += '<text x="' + (padL + innerW / 2) + '" y="' + (h - 6) + '" text-anchor="middle" font-size="13" fill="#191919" font-style="italic">cosine similarity</text>';
+
+          // Density curves (line only — solid for Established, dashed for Revised)
+          data.curves.forEach((c) => {
+            const path = pathFor(cellData[c.key].y);
+            const dash = c.dash ? 'stroke-dasharray="6 4"' : '';
+            svg += '<path d="' + path + '" fill="none" stroke="' + c.color + '" stroke-width="2" ' + dash + '/>';
+          });
+
+          svg += '</svg>';
+          root.querySelector(".cmm-svg-wrap").innerHTML = svg;
+          root.querySelector(".cmm-panel-title").textContent = modelLabel;
+
+          ctrls.querySelectorAll(".cmm-mode-btn").forEach((btn) => {
+            btn.classList.toggle("active", btn.dataset.model === activeModel);
+          });
+        }
+
+        ctrls.querySelectorAll(".cmm-mode-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeModel = btn.dataset.model;
+            renderPanel();
+            if (window.Reveal && Reveal.layout) Reveal.layout();
+          });
+        });
+
+        renderPanel();
+      })();
+    </script>
+
+    <!-- ═══════════════════════════════════════════
+         Judge score by accuracy 4-panel grid
+         ═══════════════════════════════════════════ -->
+    <script>
+      (async function () {
+        const grids = document.querySelectorAll(".judge-acc-grid");
+        if (!grids.length) return;
+
+        async function renderGrid(root) {
+          const src = root.dataset.source;
+          if (!src) return;
+          let data;
+          try {
+            const r = await fetch(src);
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            data = await r.json();
+          } catch (e) {
+            root.innerHTML = '<p style="color:#595959">Could not load ' + src + ': ' + e.message + "</p>";
+            return;
+          }
+
+        function renderPanel(modelKey, modelLabel) {
+          const cellData = data.data[modelKey];
+          const xGrid = data.x_grid;
+          const xMin = xGrid[0], xMax = xGrid[xGrid.length - 1];
+          const w = 280, h = 150;
+          const padL = 30, padR = 8, padT = 10, padB = 32;
+          const innerW = w - padL - padR;
+          const innerH = h - padT - padB;
+
+          let yMax = 0;
+          data.curves.forEach((c) => {
+            cellData[c.key].y.forEach((y) => { if (y > yMax) yMax = y; });
+          });
+          yMax = yMax * 1.08 || 1;
+
+          function pathFor(yArr) {
+            let d = "";
+            for (let i = 0; i < xGrid.length; i++) {
+              const x = padL + (xGrid[i] - xMin) / (xMax - xMin) * innerW;
+              const y = padT + (1 - yArr[i] / yMax) * innerH;
+              d += (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1) + " ";
+            }
+            const xEnd = padL + innerW;
+            const yBase = padT + innerH;
+            d += "L" + xEnd.toFixed(1) + "," + yBase.toFixed(1) + " ";
+            d += "L" + padL.toFixed(1) + "," + yBase.toFixed(1) + " Z";
+            return d;
+          }
+
+          let svg = '<svg class="judge-acc-svg" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="xMidYMid meet">';
+          svg += '<line x1="' + padL + '" y1="' + (padT + innerH) + '" x2="' + (padL + innerW) + '" y2="' + (padT + innerH) + '" stroke="#191919" stroke-width="1"/>';
+          svg += '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (padT + innerH) + '" stroke="#191919" stroke-width="1"/>';
+          // X ticks: integer steps for ranges > 2, else 0.2 steps
+          const tickStep = (xMax - xMin) > 2 ? 1 : 0.2;
+          const tickStart = Math.ceil(xMin / tickStep) * tickStep;
+          const tickFmt = tickStep < 1 ? (v) => v.toFixed(1) : (v) => String(Math.round(v));
+          for (let t = tickStart; t <= xMax + 1e-9; t += tickStep) {
+            const x = padL + (t - xMin) / (xMax - xMin) * innerW;
+            svg += '<line x1="' + x + '" y1="' + (padT + innerH) + '" x2="' + x + '" y2="' + (padT + innerH + 3) + '" stroke="#191919" stroke-width="1"/>';
+            svg += '<text x="' + x + '" y="' + (padT + innerH + 13) + '" text-anchor="middle" font-size="9" fill="#808080">' + tickFmt(t) + '</text>';
+          }
+          // Density curves
+          data.curves.forEach((c) => {
+            const path = pathFor(cellData[c.key].y);
+            svg += '<path d="' + path + '" fill="' + c.color + '" fill-opacity="0.4" stroke="' + c.color + '" stroke-width="1.3"/>';
+          });
+          // Mean ticks
+          data.curves.forEach((c) => {
+            const m = cellData[c.key].mean;
+            const x = padL + (m - xMin) / (xMax - xMin) * innerW;
+            svg += '<line x1="' + x + '" y1="' + (padT + innerH) + '" x2="' + x + '" y2="' + (padT + innerH + 6) + '" stroke="' + c.color + '" stroke-width="2.5"/>';
+          });
+          svg += '<text x="' + (padL + innerW / 2) + '" y="' + (h - 4) + '" text-anchor="middle" font-size="9" fill="#808080">' + (data.x_label || "mean judge score") + '</text>';
+          svg += '</svg>';
+
+          const stats = data.curves
+            .map((c) => '<span style="color:' + c.color + ';">' + c.label + '</span>: &mu;=' + cellData[c.key].mean.toFixed(2) + ' (n=' + cellData[c.key].n + ')')
+            .join('<br/>');
+
+          return (
+            '<div class="judge-acc-panel">' +
+            '<p class="judge-acc-panel-title">' + modelLabel + '</p>' +
+            svg +
+            '<p class="judge-acc-panel-stats">' + stats + '</p>' +
+            '</div>'
+          );
+        }
+
+          const panelsHtml = data.models.map((m) => renderPanel(m.key, m.label)).join('');
+          const legendHtml =
+            '<div class="judge-acc-legend">' +
+            data.curves
+              .map((c) => '<span class="judge-acc-legend-item"><span class="judge-acc-legend-swatch" style="background:' + c.color + ';"></span>' + c.label + '</span>')
+              .join('') +
+            '</div>';
+          root.innerHTML = panelsHtml + legendHtml;
+        }
+
+        grids.forEach((g) => renderGrid(g));
+      })();
+    </script>
+  </body>
+</html>

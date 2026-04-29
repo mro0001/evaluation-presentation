@@ -1,0 +1,17 @@
+# Build inputs (large CSVs from whale, not needed at runtime)
+source_extracts/whale_data/
+
+# Local probes
+docs/_typography_probe.html
+docs/_centering_probe.html
+
+# OS / editor noise
+.DS_Store
+*.pyc
+__pycache__/
+.python-version
+# Working materials, do not publish
+source_extracts/
+CLAUDE.md
+test_outline.md
+HEARTSBANE.md
